@@ -22,3 +22,5 @@ This release follows how a visitor moves from a Brainrot listing to its seller, 
 - Day 1 previews four prizes and expands to ten. Nine additional original game and perk WebPs reproduced byte for byte at 1080 × 1080. The catalog now contains 503 WebPs. Keyboard and touch Chrome replays verified the artwork, roster and locked door at both widths.
 
 - Featured listings have Fire and Skull buttons with account-specific, switchable votes. The Flames & Skulls leaderboard reflects votes by seller and period. Production-build Chrome covered both widths, guest dismissal, sign-in, separate accounts, persistence and keyboard focus. All twelve test files passed.
+
+- Sold comps now link to the recorded seller. The original STB and Go Up dialogs exposed View profile on phone and desktop. The local build and both games passed the sales replay, including the return to the exact comp.

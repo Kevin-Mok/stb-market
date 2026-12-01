@@ -3,6 +3,7 @@ import type { Game, Item, State, PageProps as Props } from './store'
 import { goldPreview } from './store'
 import SalesPager from './SalesPager'
 import { priceSummary } from './soldPrices'
+import { sellerPath } from './memberDirectory'
 import { Art } from './art'
 import { formatIncome as income, parseIncome } from './income'
 import { games, money, active, Empty, Modal, Pick } from './MarketUI'
@@ -352,10 +353,9 @@ function PriceHistory({
           </p>
         </div>
       </div>
-      <div className="mk-wish-row">
-        <span>
-          Sold by <b>{sale.owner}</b>
-        </span>
+      <div className="mk-wish-row mk-comp-seller">
+        <span>Sold by <b>{sale.owner}</b></span>
+        <a href={sellerPath(sale.owner)}>View profile</a>
       </div>
       {groupSale ? <GroupContents sale={sale} itemsById={itemsById} sales={state.sales} openComp={openComp} />
         : <SingleComparisons {...{ item, sale, state, itemsById, openComp, open, plans }} />}

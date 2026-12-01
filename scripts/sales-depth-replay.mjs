@@ -32,6 +32,24 @@ try {
     const compCount = page.locator('.mk-comps-tools span').first()
     const compPages = page.getByRole('navigation', { name: 'Sold comp pages' })
     const dialog = page.getByRole('dialog', { name: 'Sold comp', exact: true })
+    async function checkSellerProfile(game, sale) {
+      const path = '/sold/' + game + '?comp=' + encodeURIComponent(sale.id)
+      await visit(path)
+      await dialog.waitFor()
+      const seller = dialog.getByRole('link', { name: 'View profile', exact: true })
+      assert.equal(await seller.count(), 1, 'The sold comp links to its seller’s public profile')
+      assert.equal(await seller.getAttribute('href'), '/seller/' + encodeURIComponent(sale.owner))
+      if (mobile) await seller.tap()
+      else await seller.press('Enter')
+      const profile = page.getByRole('dialog', { name: 'Seller Profile' })
+      await profile.waitFor()
+      assert.ok((await profile.locator('.trader-id').innerText()).includes('@' + sale.owner + ' · Demo member'))
+      assert.equal(await profile.getByRole('region', { name: 'Recent sales' }).count(), 1)
+      if (mobile) await profile.getByRole('button', { name: 'Close', exact: true }).tap()
+      else await page.keyboard.press('Escape')
+      await page.waitForURL(base.origin + path)
+      assert.ok((await dialog.locator('.mk-history-sale').innerText()).includes(usd(sale.price)))
+    }
     async function enter(role) {
       await visit('/account')
       await page.getByRole('button', { name: new RegExp('Continue as demo ' + role) }).click()
@@ -110,6 +128,10 @@ try {
         await filter('Clear filters')
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      const record = gameSales.find(s => s.kind === (game === 'stb' ? 'single' : 'bundle'))
+      await checkSellerProfile(game, record)
+      await button('Close sold comp').click()
+      await dialog.waitFor({ state: 'hidden' })
       log(width + 'px ' + game + ' · ' + singles.length + ' singles, page bounds, both price orders, source and group contents')
     }
     await page.getByRole('button', { name: /Report a sale/ }).click()

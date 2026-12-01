@@ -1261,6 +1261,17 @@
 .mk-history p {
   color: #a3afc1;
 }
+.mk-comp-seller > span { overflow-wrap: anywhere; }
+.mk-comp-seller a {
+  flex: none;
+  padding: 11px 14px;
+  border: 1px solid var(--m-line);
+  border-radius: 10px;
+  background: var(--m-panel);
+  font-weight: 700;
+  text-decoration: none;
+}
+.mk-comp-seller a:hover { border-color: var(--m-muted); }
 .mk-history h3 {
   font-size: 12px;
   letter-spacing: 0.06em;
