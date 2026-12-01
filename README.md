@@ -25,6 +25,14 @@ The cache contains 494 distinct images and a `manifest.json` receipt with the so
 
 With the local dev server running, set `DEMO_URL` to its address and run `npm run check:catalog-art` to check all 363 rendered picker images in Chrome with external requests blocked.
 
+## Demo marketplace activity
+
+The two games open with 5,000 fictional members, 6,321 active listings and 8,432 recorded sales. The browser creates a dated snapshot on first use. Its compact save keeps the snapshot date and local changes, so saved listings, nicknames and recorded deals survive a refresh. Resetting local data starts a fresh sample market.
+
+Visit [Members](https://stb-market.vercel.app/members) to find a trader, or open [STB Sold Comps](https://stb-market.vercel.app/sold/stb) and [Go Up Sold Comps](https://stb-market.vercel.app/sold/go-up) to compare prices. Open a comp to see related sales, the contents of a bundle or base, and current asking prices. The demo seller’s Sold History includes date filters and an export in the Gold preview.
+
+Member portraits use original game illustrations and stable fictional handles. Listing details count opens on the current device. The demo keeps these counts and marketplace activity local to the browser.
+
 ## Usage · Complete a trade
 
 1. From Welcome choose **Sign in with Discord** to open the local session chooser. You can also reach **My Account** from the footer. Select **Continue as demo seller**.
@@ -76,6 +84,8 @@ node scripts/public-replay.mjs
 node scripts/session-replay.mjs
 
 node scripts/comp-filter-replay.mjs
+
+node --experimental-strip-types scripts/sales-depth-replay.mjs
 
 node scripts/theme-replay.mjs
 

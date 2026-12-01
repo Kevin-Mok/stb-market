@@ -181,3 +181,15 @@
  .sd-mobile-links small { display:flex; align-items:center; padding:0 8px; min-height:34px; font-weight:700; text-transform:uppercase; }
  .sd-mobile-links button { min-height:48px; }
 }
+
+.sd-sales .sd-heading { scroll-margin-top:80px; }
+.sd-sales .sd-sales-count { font-size:13px; }
+.sd-sales-count b { color:var(--sd-text); }
+.sd-sales th:last-child,.sd-sales td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+.sd-sales td:first-child,.sd-sales td:last-child { white-space:nowrap; }
+.sd-sales .sd-sale-link { background:transparent; border:0; color:inherit; text-align:left; padding:4px 0; }
+.sd-sales .sd-sale-link:hover { text-decoration:underline; }
+@media (max-width:570px) {
+  .sd-sales th,.sd-sales td { padding-inline:3px; }
+  .sd-sales .sd-sale-link { overflow-wrap:anywhere; }
+}

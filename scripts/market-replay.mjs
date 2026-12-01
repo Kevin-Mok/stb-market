@@ -108,7 +108,7 @@ try {
       await p.getByText('No listings match your filters.').waitFor()
       await p.locator('.mk-empty').getByRole('button',{name:'Clear filters'}).click()
       const first=p.locator('.mk-grid button').first()
-      const art=await first.locator('img').evaluate(async img=>{
+      const art=await first.locator('.mk-art-bed > .item-art').evaluate(async img=>{
         await img.decode()
         return {src:img.getAttribute('src'),filter:img.style.filter,width:img.naturalWidth,height:img.naturalHeight}
       })

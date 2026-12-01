@@ -91,7 +91,7 @@ try {
       .last()
     await listing.waitFor()
     assert.deepEqual(
-      await listing.locator('img').evaluate((img) => [img.getAttribute('src'), img.style.filter]),
+      await listing.locator('.mk-art-bed > .item-art').evaluate((img) => [img.getAttribute('src'), img.style.filter]),
       art,
     )
     await listing.click()
@@ -165,6 +165,7 @@ try {
       await page.locator('main').first().waitFor()
       await page.evaluate(async () => {
         await document.fonts.ready
+        for (const image of document.images) image.loading = 'eager'
         await Promise.all([...document.images].map((i) => i.decode().catch(() => {})))
       })
       await assertArt()

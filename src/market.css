@@ -1250,6 +1250,13 @@
 }
 .mk-price-chart small { display: block; }
 .mk-price-chart svg { display: block; width: 100%; }
+.mk-price-chart text { fill: currentColor; font-size: 9px; }
+.mk-chart-dates, .mk-history-rows > button { display: flex; justify-content: space-between; gap: 12px; }
+.mk-chart-dates { margin-bottom: 8px; }
+.mk-history-rows { display: grid; gap: 4px; }
+.mk-history-rows > button { align-items: center; text-align: left; }
+.mk-history-rows > button small { white-space: nowrap; }
+.mk-comps-tools { scroll-margin-top: 80px; }
 .mk-price-chart summary { cursor: pointer; font-size: 13px; }
 @media (min-width: 391px) and (max-width: 950px) {
   .mk-grid.view-normal {

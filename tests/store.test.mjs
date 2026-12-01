@@ -93,7 +93,7 @@ test('old demo listing identity upgrades preserve private rows and referenced li
 
 test('source-only fresh and restored demos retain their original subjects', () => {
   const original = seed(false)
-  assert.ok(original.items.filter(item => !item.id.startsWith('offer-')).every(item => item.catalogName === undefined))
+  assert.ok(original.items.filter(item => !item.id.startsWith('offer-') && !item.id.startsWith('history-item-')).every(item => item.catalogName === undefined))
   assert.equal(original.items.find(item => item.id === 'fixture-4').name, 'Sky Glider')
   assert.deepEqual(decode(JSON.stringify(original), false), original)
 })

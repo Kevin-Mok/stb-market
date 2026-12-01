@@ -7,8 +7,8 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage()
   const checks = [
-    ['/market/stb', '.mk-grid article img', 'stb'],
-    ['/market/go-up', '.mk-grid article img', 'goup'],
+    ['/market/stb', '.mk-grid .mk-art-bed > .item-art', 'stb'],
+    ['/market/go-up', '.mk-grid .mk-art-bed > .item-art', 'goup'],
     ['/giveaways', '.pub-give-card img', 'stb-rainbow/mobytron.webp'],
   ]
   for (const [route, selector, source] of checks) {

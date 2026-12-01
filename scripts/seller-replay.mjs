@@ -51,6 +51,7 @@ try {
     }
     log(width + 'px · 12 dashboard routes opened without overflow');
     await open('/dashboard/inventory/add');
+    await page.locator('.sd-pick img').first().waitFor();
     await page.screenshot({path:new URL('wizard-' + width + '.png',output).pathname});
     measurements.push(await page.evaluate(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)};return {viewport:innerWidth,section:'Wizard',dialog:rect('.sd-wizard'),header:rect('.sd-wizard .sd-heading'),steps:rect('.sd-steps'),picker:rect('.sd-picker'),tile:rect('.sd-pick'),thumb:rect('.sd-pick img')};}));
     await page.getByLabel('Search brainrots').fill('unfindable fixture');

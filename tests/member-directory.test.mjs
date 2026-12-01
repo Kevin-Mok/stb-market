@@ -20,6 +20,8 @@ test('rank only public active traders and keep sample awards attached to their o
   const rank = (tab, span, by) => rankMembers(roster, sales, tab, span, by, now).map(m => [m.name, m.total])
   assert.deepEqual(rank('Traders', 'This week', 'Money traded'), [['Atlas', 12], ['Local collector', 5]])
   assert.deepEqual(rank('Traders', 'All time', 'Number of trades'), [['Local collector', 2], ['Atlas', 1], ['Nova', 1]])
+  const invalid = [{ ...sales[2], date: 'unknown' }, sale('buyer', 42, -1)]
+  assert.deepEqual(rankMembers(roster, invalid, 'Traders', 'This week', 'Money traded', now), [])
   assert.deepEqual(rank('Invites')[0], ['Local collector', 4])
   assert.deepEqual(rank('Founders')[0], ['Local collector', 2])
   assert.equal(rank('Boosters').length, 4)

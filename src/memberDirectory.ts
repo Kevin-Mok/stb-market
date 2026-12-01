@@ -40,7 +40,10 @@ export function rankMembers(members: Member[], sales: State['sales'], tab: strin
   if (tab === 'Traders') {
     const cutoff = now - 7 * 86_400_000
     for (const sale of sales) {
-      if (span === 'This week' && Date.parse(sale.date) < cutoff) continue
+      if (span === 'This week') {
+        const date = Date.parse(sale.date)
+        if (!(date >= cutoff && date <= now)) continue
+      }
       totals.set(sale.owner, (totals.get(sale.owner) ?? 0) + (by === 'Money traded' ? sale.price : 1))
     }
   } else {

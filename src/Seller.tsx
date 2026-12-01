@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { goldPreview, type Item, type PageProps, type Role } from './store';
+import SalesPager from './SalesPager';
 import { Art } from './art';
 import InventoryWizard, { gameNames } from './InventoryWizard';
 import { publishItem, recordSale } from './seller-actions';
@@ -160,11 +161,36 @@ function Sales(props: PageProps) {
   const [csvGate,setCsvGate]=useState(false);
   const [form, setForm] = useState<'single'|'base'>();
   const [range, setRange] = useState('30');
-  const sales = props.state.sales.filter(s => s.owner === props.state.role && (range === 'all' || Date.parse(s.date) >= Date.now() - Number(range) * 86400000));
-  const rows = sales.map(s => [s.date.slice(0,10), props.state.items.find(i => i.id === s.itemId)?.name || 'Item', s.kind, s.price]);
+  const [page, setPage] = useState(1);
+  const header = useRef<HTMLDivElement>(null);
+  const { state, go } = props;
+  const items = useMemo(() => new Map(state.items.map(i => [i.id, i])), [state.items]);
+  const sales = useMemo(() => {
+    const since = range === 'all' ? -Infinity : Date.now() - Number(range) * 86400000;
+    return state.sales.filter(s => s.owner === state.role && (range === 'all' || Date.parse(s.date) >= since))
+      .sort((a,b) => b.date.localeCompare(a.date));
+  }, [state.sales, state.role, range]);
+  const pageSize = 12;
+  const pages = Math.ceil(sales.length / pageSize), current = Math.min(pages, page) || 1;
+  function exportSales() {
+    if (!goldPreview(state.role)) { setCsvGate(true); return; }
+    downloadCsv('sold-history', [['Date','Item','Type','Price'], ...sales.map(s =>
+      [s.date.slice(0,10), items.get(s.itemId)?.name || 'Item', s.kind, s.price])]);
+  }
   return <><div className="sd-heading"><h1>Sold History</h1><div className="sd-row"><button onClick={() => setForm('base')}>Full Base Sale</button><button className="sd-primary" onClick={() => setForm('single')}>Record a Sale</button></div></div>
-    <div className="sd-panel"><div className="sd-heading"><label>Date range<select value={range} onChange={e => setRange(e.target.value)}><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All time</option></select></label><button onClick={() => goldPreview(props.state.role) ? downloadCsv('sold-history', [['Date','Item','Type','Price'], ...rows]) : setCsvGate(true)}>Export CSV</button></div>
-    {rows.length ? <div className="sd-scroll"><table><thead><tr>{['Date','Item','Type','Price'].map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((row,i) => <tr key={sales[i].id}>{row.map((v,j) => <td key={j}>{j === 3 ? money(Number(v)) : v}</td>)}</tr>)}</tbody></table></div> : <Empty title="No sales in this period">Record a sale to add it to your sold history.</Empty>}</div>
+    <div className="sd-panel sd-sales"><div className="sd-heading" ref={header}><label>Date range<select value={range} onChange={e => { setRange(e.target.value); setPage(1); }}>
+      <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All time</option>
+    </select></label><button onClick={exportSales}>Export CSV</button></div>
+    <p className="sd-sales-count" aria-live="polite"><b>{sales.length.toLocaleString('en-US')} {sales.length === 1 ? 'sale' : 'sales'}</b> · Your demo account</p>
+    {sales.length ? <><div className="sd-scroll"><table><thead><tr>{['Date','Item','Type','Price'].map(h => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{sales.slice((current - 1) * pageSize, current * pageSize).map(s => {
+        const item = items.get(s.itemId);
+        return <tr key={s.id}><td>{s.date.slice(0,10)}</td><td>{item ? <button className="sd-sale-link" onClick={() => go('/sold/'+item.game+'?comp='+encodeURIComponent(s.id))}>{item.name}</button> : 'Item'}</td>
+          <td>{{single:'Single',bundle:'Bundle',base:'Full base'}[s.kind]}</td><td>{money(s.price)}</td></tr>;
+      })}</tbody></table></div>
+      <SalesPager label="Sold history pages" page={current} pages={pages} change={next => {
+        setPage(next); header.current?.scrollIntoView({block:'start'});
+      }} /></> : <Empty title="No sales in this period">Record a sale to add it to your sold history.</Empty>}</div>
     {csvGate && <CsvGate go={props.go} close={()=>setCsvGate(false)}/>}
     {form && <SaleForm {...props} kind={form} close={() => setForm(undefined)} />}</>;
 }
