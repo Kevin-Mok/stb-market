@@ -43,13 +43,29 @@ try{
     }
     await p.emulateMedia({reducedMotion:'no-preference'})
     const snow=p.locator('.rf-snow span').first()
-    assert.notEqual(await snow.evaluate(e=>getComputedStyle(e).animationName),'none')
+    const descent=await snow.evaluate(el=>{
+      const animation=el.getAnimations()[0]
+      const {delay,duration}=animation.effect.getTiming()
+      animation.pause()
+      const topAt=fraction=>{
+        animation.currentTime=delay+duration*fraction
+        return el.getBoundingClientRect().top
+      }
+      return (topAt(.75)-topAt(.25))/innerHeight
+    })
+    assert.ok(descent>.45,'snow should fall through the viewport')
     await p.emulateMedia({reducedMotion:'reduce'})
     assert.equal(await snow.evaluate(e=>getComputedStyle(e).animationName),'none')
+    const toggle=p.getByRole('button',{name:'Seasonal snow'})
+    await toggle.click();await p.reload();await toggle.waitFor()
+    assert.equal(await toggle.getAttribute('aria-pressed'),'false')
+    assert.equal(await p.locator('.rf-snow').count(),0)
+    await toggle.click()
+    assert.equal(await snow.evaluate(e=>getComputedStyle(e).pointerEvents),'none')
     await signIn('buyer');await theme('dark');await signIn('seller');await theme('light')
     await go('/account');await p.getByRole('button',{name:'Reset local data',exact:true}).click();await p.getByRole('button',{name:'Confirm reset',exact:true}).click()
     await theme('dark');await p.getByRole('button',{name:'Explore as a guest',exact:true}).click();await p.reload();await theme('dark')
-    assert.deepEqual(errors,[]);log(width+'px · role-scoped theme, refresh, 8 contrast checks, reduced motion and reset passed')
+    assert.deepEqual(errors,[]);log(width+'px · role-scoped theme, 8 contrast checks, falling snow, toggle persistence, reduced motion and reset passed')
     await ctx.close()
   }
 }finally{await b.close()}

@@ -1,0 +1,17 @@
+# Marketplace UX release
+
+This release ships five independently reviewable changes. The production branch is `main` and Vercel builds its pushes for [stb-market.vercel.app](https://stb-market.vercel.app/).
+
+## Feature commits
+
+- [x] Offer a snowfall toggle that remembers its setting and respects reduced motion.
+- [ ] Let visitors preview both marketplaces and enter the selected game.
+- [ ] Show RotShop plan limits, prices and destinations on the home page.
+- [ ] Show active filters and switch between Buy Now and Auctions in Discover.
+- [ ] Display the matching original game artwork throughout the catalog and giveaways.
+
+## Verification
+
+- The production build passed. The theme replay covers the snow setting, reload and reduced motion.
+
+After pushing the series, check the production deployment against the pushed Git SHA, open both game routes, and inspect the loaded images. A later fix can be delivered as a new commit on the same branch.

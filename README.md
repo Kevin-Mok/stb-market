@@ -30,6 +30,8 @@ Open **My Account → Reset local data → Confirm reset**. The welcome screen r
 
 ## Review and verification
 
+- Use **Seasonal snow** in the lower-left corner to turn the snowfall on or off. The preference survives refresh. With reduced motion enabled, the snow stays still.
+- The snowflake PNG is a Twemoji graphic used under CC BY 4.0. See the [artwork credits](public/art/credits.txt) for the source and display changes.
 - [Coverage and discovery queue](docs/coverage.md) links source evidence, routes, replay outcomes and remaining work.
 - [Visual comparison](docs/reference/compare.html) includes 16 desktop/mobile pairs, side-by-side and overlay controls. Open it from the project, or at /docs/reference/compare.html on the dev server.
 - [Private layout comparison](docs/reference/private-compare.html) contains six pairs of sanitized source wireframes and local fixture screenshots for Overview, My Inventory and the intake wizard.

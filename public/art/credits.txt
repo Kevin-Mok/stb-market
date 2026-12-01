@@ -1,0 +1,12 @@
+Artwork credits
+
+Twemoji graphics by Twitter, Inc. and other contributors are licensed under
+Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+Source: Twemoji v16.0.1
+https://github.com/jdecked/twemoji/tree/v16.0.1
+
+Snowflake: https://raw.githubusercontent.com/jdecked/twemoji/v16.0.1/assets/72x72/2744.png
+
+The source PNG is unchanged. The browser uses the snowflake's shape as a white mask.

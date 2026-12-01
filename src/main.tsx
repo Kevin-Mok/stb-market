@@ -20,6 +20,26 @@ const aliases: Record<string, string> = {
   '/stb/sold-comps': '/sold/stb',
   '/goup/sold-comps': '/sold/go-up',
 }
+const snowParticles = Array.from({ length: 52 }, (_, i) => {
+  const depth = i % 3
+  const duration = 22 - depth * 4 + i % 5
+  const phase = (i * 61.803 + 13) % 100
+  return (
+    <span
+      key={i}
+      className={i % 4 === 1 ? 'rf-snow-flake' : 'rf-snow-dot'}
+      style={{
+        left: ((i * 56.984 + 7) % 100) + '%',
+        fontSize: 11 + (i * 5) % 9,
+        opacity: 0.34 + depth * 0.19,
+        animationDuration: duration + 's',
+        animationDelay: -(phase / 100) * duration + 's',
+        '--drift': ((i * 13) % 55 - 27) + 'px',
+        '--rest-y': phase + '%',
+      } as React.CSSProperties}
+    />
+  )
+})
 function App() {
   const [rawPath, setPath] = useState(url),
     path = aliases[rawPath] || rawPath
@@ -187,25 +207,13 @@ function App() {
           onClick={toggleTheme}>{theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
         {theme === 'light' && <small className="theme-note">Light theme · local approximation</small>}
         <p>
-          <small>Local recreation · Fictional listings and messages · No payments</small>
+          <small>Local recreation · Fictional listings and messages · No payments</small>{' '}
+          <a href="/art/credits.txt" download>Artwork credits</a>
         </p>
       </footer>
       {snow && (
         <div className="rf-snow" aria-hidden="true">
-          {Array.from({ length: 70 }, (_, i) => (
-            <span
-              key={i}
-              style={{
-                left: ((i * 37.773) % 100) + '%',
-                top: ((i * 16.857) % 100) + '%',
-                opacity: 0.12 + (i % 7) * 0.06,
-                fontSize: 4 + (i % 10),
-                animationDelay: -(i % 16) + 's',
-              }}
-            >
-              {i % 4 === 0 ? '❄' : '•'}
-            </span>
-          ))}
+          {snowParticles}
         </div>
       )}
       <button

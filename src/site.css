@@ -847,13 +847,38 @@ p {
 }
 .rf-snow span {
   position: absolute;
+  top: -24px;
   color: #edf7ff;
   line-height: 1;
-  animation: drift 16s linear infinite alternate;
+  animation: rf-snowfall linear infinite;
 }
-@keyframes drift {
+.rf-snow-dot {
+  width: .36em;
+  height: .36em;
+  background: radial-gradient(circle, currentColor 30%, transparent 72%);
+}
+.rf-snow-flake {
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  mask: url('/art/twemoji-snowflake.png') center / contain no-repeat;
+}
+@keyframes rf-snowfall {
+  from {
+    transform: translate(0, 0) rotate(-35deg);
+  }
   to {
-    transform: translate(36px, 60px) rotate(25deg);
+    transform: translate(var(--drift), calc(100dvh + 48px)) rotate(120deg);
+  }
+}
+@media (max-width: 640px) {
+  .rf-snow span:nth-child(n + 27) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-snow span {
+    top: var(--rest-y);
   }
 }
 .snow-toggle {
