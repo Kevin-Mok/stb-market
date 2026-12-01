@@ -1,5 +1,6 @@
 import { catalogOptions, listingKinds } from './catalogOptions.ts'
 import { catalogArtUrl, hasCatalogArt } from './catalogArt.ts'
+import { createDemoFixtures } from './demoFixtures.ts'
 import { pickerEntries } from './pickerEntries.ts'
 export type Game = 'stb' | 'go-up'
 export type Role = 'guest' | 'buyer' | 'seller'
@@ -34,6 +35,7 @@ type Sale = {
   verified?: boolean
 }
 export type State = {
+  fixtureEpoch?: number
   role: Role
   items: Item[]
   messages: Message[]
@@ -68,13 +70,13 @@ const originalNames = [
   'Rocket Bird',
 ]
 
-function originalFixtures(): State {
+function originalFixtures(epoch = Date.now()): State {
   const mutations = ['Darkness', 'Rainbow', 'Gold', 'Diamond', 'Lava', 'Silver', 'Hacker', 'Fairy']
   const items: Item[] = Array.from({ length: 40 }, (_, i) => {
     const art = i % 8
     return {
       id: 'fixture-' + i,
-      postedAt: new Date(Date.now() - i * 21600000).toISOString(),
+      postedAt: new Date(epoch - i * 21600000).toISOString(),
       name: originalNames[art],
       game: art < 4 ? 'stb' : 'go-up',
       mutation: mutations[(i + Math.floor(i / 8)) % 8],
@@ -101,7 +103,7 @@ function originalFixtures(): State {
       itemId: item.id,
       owner: item.owner,
       price: item.price,
-      date: new Date(Date.now() - (i + 1) * 21600000).toISOString().slice(0, 10),
+      date: new Date(epoch - (i + 1) * 21600000).toISOString().slice(0, 10),
       verified: i % 2 === 0,
       kind: item.id.startsWith('single-') ? 'single' : i % 2 === 0 ? 'base' : 'bundle',
     }))
@@ -169,7 +171,7 @@ function originalFixtures(): State {
             n % 3 === 0
               ? ['Lightning', 'Wave']
               : [catalogOptions[game].traits[n % catalogOptions[game].traits.length]],
-          postedAt: new Date(Date.now() - (n + 2) * 3600000).toISOString(),
+          postedAt: new Date(epoch - (n + 2) * 3600000).toISOString(),
         })
       }
     }
@@ -226,10 +228,10 @@ function applyFixtureArtwork(item: Item) {
   item.catalogName = subject
 }
 
-export function seed(useCatalogArt = hasCatalogArt): State {
-  const fresh = originalFixtures()
+export function seed(useCatalogArt = hasCatalogArt, epoch = Date.now()): State {
+  const fresh = originalFixtures(epoch)
   if (useCatalogArt) fresh.items.forEach(applyFixtureArtwork)
-  return fresh
+  return withGeneratedFixtures(fresh, epoch, [], [])
 }
 
 let oldListings: Map<string, Item> | undefined
@@ -272,6 +274,65 @@ function validItem(i: unknown) {
     [i.art, i.level, i.price, i.income].every(finite)
   )
 }
+// Keep thousands of deterministic fixtures outside browser storage. Only the seed, local rows,
+// edited generated rows and explicit removals are persisted.
+type FixtureRow<T> = { value: T; serialized: string }
+function indexRows<T extends { id: string }>(rows: T[]) {
+  return new Map(rows.map(row => [row.id, { value: row, serialized: JSON.stringify(row) }]))
+}
+function indexFixtures(epoch: number) {
+  const generated = createDemoFixtures(epoch)
+  return {
+    epoch,
+    items: indexRows(generated.items),
+    sales: indexRows(generated.sales),
+  }
+}
+let fixtureIndex: ReturnType<typeof indexFixtures> | undefined
+function fixtures(epoch: number) {
+  if (fixtureIndex?.epoch !== epoch) fixtureIndex = indexFixtures(epoch)
+  return fixtureIndex
+}
+function restoreRows<T extends { id: string }>(
+  stored: T[], defaults: Map<string, FixtureRow<T>>, removed: string[], copy: (row: T) => T,
+): T[] {
+  const overrides = new Map(stored.map(row => [row.id, row]))
+  const omitted = new Set(removed)
+  const result = stored.filter(row => !defaults.has(row.id))
+  for (const [id, row] of defaults) {
+    if (!omitted.has(id)) result.push(overrides.get(id) ?? copy(row.value))
+  }
+  return result
+}
+function withGeneratedFixtures(state: State, epoch: number, removedItems: string[], removedSales: string[]): State {
+  const base = fixtures(epoch)
+  return { ...state, fixtureEpoch: epoch,
+    items: restoreRows(state.items, base.items, removedItems, item => ({
+      ...item, traits: [...item.traits], ...(item.photos && { photos: [...item.photos] }),
+    })),
+    sales: restoreRows(state.sales, base.sales, removedSales, sale => ({
+      ...sale, ...(sale.itemIds && { itemIds: [...sale.itemIds] }),
+    })),
+  }
+}
+function changes<T extends { id: string }>(rows: T[], defaults: Map<string,FixtureRow<T>>) {
+  const remaining = new Set(defaults.keys())
+  const records = rows.filter(row => {
+    const original = defaults.get(row.id)
+    remaining.delete(row.id)
+    return !original || JSON.stringify(row) !== original.serialized
+  })
+  return { records, removed: [...remaining] }
+}
+export function encode(state: State): string {
+  if (state.fixtureEpoch === undefined) return JSON.stringify(state)
+  const base = fixtures(state.fixtureEpoch)
+  const items = changes(state.items, base.items), sales = changes(state.sales, base.sales)
+  return JSON.stringify({ ...state, fixtureFormat: 1, items: items.records, sales: sales.records,
+    removedItems: items.removed, removedSales: sales.removed })
+}
+const validEpoch = (value: unknown): value is number => typeof value === 'number' &&
+  Number.isSafeInteger(value) && value > 0 && value < 8_640_000_000_000_000
 export function decode(raw: string, useCatalogArt = hasCatalogArt): State | null {
   try {
     const s: unknown = JSON.parse(raw)
@@ -301,9 +362,16 @@ export function decode(raw: string, useCatalogArt = hasCatalogArt): State | null
       )
     )
       return null
-    const state = s as State
+    if (s.fixtureEpoch !== undefined && !validEpoch(s.fixtureEpoch)) return null
+    if (s.fixtureFormat !== undefined && (s.fixtureFormat !== 1 || !validEpoch(s.fixtureEpoch) ||
+        !strings(s.removedItems) || !strings(s.removedSales))) return null
+    const { fixtureFormat, removedItems, removedSales, ...stored } = s
+    const state = stored as State
     if (useCatalogArt) restoreFixtureArtwork(state)
-    return state
+    if (fixtureFormat === 1)
+      return withGeneratedFixtures(state, state.fixtureEpoch!, removedItems as string[], removedSales as string[])
+    if (state.fixtureEpoch !== undefined) return state
+    return withGeneratedFixtures(state, Date.now(), [], [])
   } catch {
     return null
   }

@@ -22,3 +22,5 @@ The opening build had 303 active Steal the Brainrot listings, 18 Go Up listings,
 - Profile artwork. Stable fictional member IDs select original RotFinders catalog mascots. Real Chrome loaded the originals in the directory, listing and account surfaces at 1440 and 390 pixels and retained the initial fallback when artwork was unavailable.
 
 - Member directory. All 5,000 handles are unique. Search and tag filters work across the full roster, and pagination limits the number of portraits rendered. Desktop and mobile checks cover avatar loading, the directory, and weekly and all-time rankings.
+
+- Active markets. The two boards contain 3,903 STB and 2,418 Go Up listings. The market replay passed 154 checks. Compact saves preserve edits and deletions, and an older saved collection opens the newly added market at its current date.

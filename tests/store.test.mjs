@@ -12,13 +12,13 @@ test('fixture covers each market and separates private inventories', () => {
   assert.equal(decode('{"role":"buyer","items":[{}]}'), null)
   assert.equal(decode('invalid'), null)
 })
-test('each fresh market has the observed sale, trade and trusted feed sizes', () => {
+test('the original marketplace catalog retains its sale, trade and trusted fixture counts', () => {
   const { items } = seed()
   for (const [game, sale, trade, trusted] of [
     ['stb', 256, 47, 33],
     ['go-up', 15, 3, 0],
   ]) {
-    const listed = items.filter((i) => i.game === game && i.status === 'listed')
+    const listed = items.filter((i) => !i.id.startsWith('offer-') && i.game === game && i.status === 'listed')
     assert.equal(listed.filter((i) => i.mode !== 'trade').length, sale)
     assert.equal(listed.filter((i) => i.mode === 'trade').length, trade)
     assert.equal(listed.filter((i) => i.trusted).length, trusted)
@@ -93,7 +93,7 @@ test('old demo listing identity upgrades preserve private rows and referenced li
 
 test('source-only fresh and restored demos retain their original subjects', () => {
   const original = seed(false)
-  assert.ok(original.items.every(item => item.catalogName === undefined))
+  assert.ok(original.items.filter(item => !item.id.startsWith('offer-')).every(item => item.catalogName === undefined))
   assert.equal(original.items.find(item => item.id === 'fixture-4').name, 'Sky Glider')
   assert.deepEqual(decode(JSON.stringify(original), false), original)
 })

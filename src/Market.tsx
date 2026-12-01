@@ -1,6 +1,6 @@
 import { ProfileAvatar } from './ProfileAvatar'
 import { catalogOptions, listingKinds } from './catalogOptions'
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
+import { Fragment, useEffect, useRef, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
 import type { Game, Item, PageProps } from './store'
 import { Art, artUrl } from './art'
 import { emptyFilters, selectListings, type Filters } from './marketFilters'
@@ -197,10 +197,12 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
       if (requested) discover.current?.scrollIntoView()
     }
   }, [requested, game, path.startsWith('/market/')])
-  const results = selectListings(state.items, game, filters)
+  const results = useMemo(() => selectListings(state.items, game, filters), [state.items, game, filters])
   const saleMode = !filters.trusted && filters.mode !== 'trade'
   const pages = Math.ceil(results.length / 32)
   const current = Math.min(page, pages) || 1
+  const visiblePages = [...new Set([1, current - 1, current, current + 1, pages])]
+    .filter(n => n > 0 && n <= pages).sort((a, b) => a - b)
   const move = (n: number) => {
     setPage(n)
     discover.current?.scrollIntoView({ block: 'start' })
@@ -306,7 +308,7 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
       <h1 className="mk-slogan">THE HUNT STARTS HERE</h1>
       <Featured game={game} items={state.items} go={go} open={open} role={state.role} />
       <section className="mk-discover" ref={discover}>
-        <div className="mk-eyebrow">{games[game]}</div>
+        <div className="mk-eyebrow">{games[game]} · Fictional demo market</div>
         <h2 ref={discoverHeading} tabIndex={-1}>
           Discover listings <small>({results.length})</small>
         </h2>
@@ -430,15 +432,12 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
             <button disabled={current === 1} onClick={() => move(current - 1)}>
               Previous
             </button>
-            {Array.from({ length: pages }, (_, i) => (
-              <button
-                key={i}
-                aria-label={'Page ' + (i + 1)}
-                aria-current={i + 1 === current ? 'page' : undefined}
-                onClick={() => move(i + 1)}
-              >
-                {i + 1}
-              </button>
+            {visiblePages.map((number, index) => (
+              <Fragment key={number}>
+                {index > 0 && number > visiblePages[index - 1] + 1 && <span aria-hidden="true">…</span>}
+                <button aria-label={'Page ' + number} aria-current={number === current ? 'page' : undefined}
+                  onClick={() => move(number)}>{number}</button>
+              </Fragment>
             ))}
             <button disabled={current === pages} onClick={() => move(current + 1)}>
               Next

@@ -7,7 +7,7 @@ import Market from './Market'
 import Seller from './Seller'
 import Public, { resources } from './Public'
 import { Account, Inbox } from './Account'
-import { decode, prefix, seed, storageKey, type State } from './store'
+import { decode, encode, prefix, seed, storageKey, type State } from './store'
 import { useTheme } from './useTheme'
 import './site.css'
 import './theme.css'
@@ -49,12 +49,18 @@ function App() {
     [state, setState] = useState(() => {
       try {
         const raw = localStorage.getItem(storageKey)
-        return (raw && decode(raw)) || seed()
+        const initial = raw ? decode(raw) : seed()
+        if (!initial) return seed()
+        if (!raw || JSON.parse(raw).fixtureFormat === undefined) {
+          try { localStorage.setItem(storageKey, encode(initial)) } catch { /* This visit remains usable. */ }
+        }
+        return initial
       } catch {
         return seed()
       }
     })
   const { theme, toggleTheme, resetTheme } = useTheme(state.role)
+  const lastSaved = useRef<string | null>(null)
   const volatile = useRef(false),
     live = useRef(state),
     [welcome, showWelcome] = useState(() => {
@@ -85,13 +91,15 @@ function App() {
     let latest = live.current
     try {
       const saved = localStorage.getItem(storageKey)
-      if (saved && !volatile.current) latest = decode(saved) || latest
+      if (saved && saved !== lastSaved.current && !volatile.current) latest = decode(saved) || latest
     } catch {
       /* Session-only fallback. */
     }
     const next = change(latest)
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
+      const serialized = encode(next)
+      localStorage.setItem(storageKey, serialized)
+      lastSaved.current = serialized
       volatile.current = false
     } catch {
       volatile.current = true
@@ -116,6 +124,7 @@ function App() {
       if (e.key === storageKey) {
         const next = e.newValue ? decode(e.newValue) : seed()
         if (next) {
+          lastSaved.current = e.newValue
           live.current = next
           setState(next)
         }
