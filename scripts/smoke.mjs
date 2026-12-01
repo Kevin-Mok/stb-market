@@ -94,7 +94,7 @@ try {
     await button('Matches').click()
     await button('View ' + name).waitFor()
     await visit('/market/' + game)
-    const search = page.getByRole('textbox', { name: 'Marketplace search' })
+    const search = page.getByRole('combobox', { name: 'Marketplace search' })
     await search.fill(name)
     await search.press('Enter')
     const listing = page

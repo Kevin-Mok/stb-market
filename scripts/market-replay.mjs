@@ -60,7 +60,16 @@ try {
       }
       await formats.getByRole('button',{name:'All formats',exact:true}).click()
       checks+=17
-      const headerSearch=p.getByRole('textbox',{name:'Marketplace search'})
+      const headerSearch=p.getByRole('combobox',{name:'Marketplace search'})
+      await headerSearch.fill('Orbit')
+      await headerSearch.press('ArrowDown')
+      assert.ok(await headerSearch.getAttribute('aria-activedescendant'))
+      assert.equal(await p.getByRole('listbox',{name:'Search suggestions'}).getByRole('option',{selected:true}).count(),1)
+      await headerSearch.press('Escape')
+      assert.equal(await p.getByRole('listbox',{name:'Search suggestions'}).count(),0)
+      await p.getByRole('button',{name:'Clear search',exact:true}).click()
+      assert.equal(await headerSearch.inputValue(),'')
+      assert.ok(await headerSearch.evaluate(input=>document.activeElement===input))
       await headerSearch.fill('Orbit');await headerSearch.press('Enter')
       await p.waitForFunction(()=>new URLSearchParams(location.search).get('q')==='Orbit')
       await p.getByRole('button',{name:'Remove Search: Orbit',exact:true}).waitFor()

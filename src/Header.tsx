@@ -1,3 +1,4 @@
+import './header-search.css'
 import { ProfileAvatar } from './ProfileAvatar'
 import { useState, useEffect, useRef } from 'react'
 import { matchesSearch } from './marketFilters'
@@ -18,7 +19,9 @@ export default function Header(props: PageProps) {
   const [expanded, setExpanded] = useState(false),
     [account, setAccount] = useState(false),
     [q, search] = useState(''),
-    [focused, focus] = useState(false)
+    [focused, focus] = useState(false),
+    [highlight, setHighlight] = useState(-1)
+  const searchInput = useRef<HTMLInputElement>(null)
   const nav = useRef<HTMLElement>(null),
     menu = useRef<HTMLButtonElement>(null),
     acc = useRef<HTMLButtonElement>(null)
@@ -27,6 +30,7 @@ export default function Header(props: PageProps) {
     setAccount(false)
     focus(false)
     search('')
+    setHighlight(-1)
     if (path === '/' && history.state?.listingGame === 'menu') menu.current?.focus()
   }, [path])
   useEffect(() => {
@@ -45,12 +49,13 @@ export default function Header(props: PageProps) {
   const game = path.includes('go-up') || item?.game === 'go-up' ? 'go-up' : 'stb'
   const dashboard = path.startsWith('/dashboard')
   const market = /^\/(market|sold|listing)\//.test(path)
-  const results = q.trim()
+  const matches = q.trim()
     ? state.items
         .filter((i) => i.game === game && i.status === 'listed' && matchesSearch(i, q))
-        .slice(-5)
-        .reverse()
     : []
+  const results = matches.slice(-5).reverse()
+  const showResults = focused && Boolean(q.trim())
+  const allResults = () => go('/market/' + game + (q.trim() ? '?q=' + encodeURIComponent(q.trim()) : ''))
   return (
     <header
       ref={nav}
@@ -66,6 +71,7 @@ export default function Header(props: PageProps) {
           setExpanded(false)
           setAccount(false)
           focus(false)
+          setHighlight(-1)
         }
       }}
     >
@@ -100,29 +106,53 @@ export default function Header(props: PageProps) {
               }}
               onSubmit={(e) => {
                 e.preventDefault()
-                go('/market/' + game + (q.trim() ? '?q=' + encodeURIComponent(q.trim()) : ''))
+                if (showResults && results[highlight]) go('/listing/' + results[highlight].id)
+                else allResults()
                 focus(false)
               }}
             >
               <span>⌕</span>
               <input
+                ref={searchInput}
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={showResults}
+                aria-controls={showResults ? 'header-search-results' : undefined}
+                aria-activedescendant={showResults && highlight >= 0 ? 'header-result-' + highlight : undefined}
                 aria-label="Marketplace search"
+                onKeyDown={event => {
+                  if (!q.trim() || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return
+                  event.preventDefault()
+                  focus(true)
+                  const count = results.length + 1
+                  setHighlight(index => index < 0 ? (event.key === 'ArrowUp' ? count - 1 : 0)
+                    : (index + (event.key === 'ArrowDown' ? 1 : -1) + count) % count)
+                }}
                 placeholder="Search Brainrots, mutations, sellers…"
                 value={q}
                 onChange={(e) => {
                   search(e.target.value)
+                  setHighlight(-1)
                   focus(true)
                 }}
                 onFocus={() => focus(true)}
               />
-              {focused && q && (
-                <div className="rf-suggestions">
-                  {results.map((i) => (
-                    <button key={i.id} type="button" onClick={() => go('/listing/' + i.id)}>
+              {q && <button type="button" className="header-clear-search" aria-label="Clear search" onClick={() => {
+                search('')
+                setHighlight(-1)
+                searchInput.current?.focus()
+              }}>×</button>}
+              {showResults && (
+                <div className="rf-suggestions" id="header-search-results" role="listbox" aria-label="Search suggestions">
+                  {results.map((i, index) => (
+                    <button key={i.id} type="button" role="option" tabIndex={-1} id={'header-result-' + index} aria-selected={highlight === index} onClick={() => go('/listing/' + i.id)}>
                       {i.name} · {i.mutation}
                     </button>
                   ))}
-                  <button>See results for “{q}” →</button>
+                  <button type="button" role="option" tabIndex={-1} id={'header-result-' + results.length} aria-selected={highlight === results.length} onClick={allResults}>See results for “{q}” → <small>({matches.length.toLocaleString()} found)</small></button>
                 </div>
               )}
             </form>

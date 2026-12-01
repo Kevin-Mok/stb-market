@@ -1,0 +1,16 @@
+.header-discover form input { padding-right: 38px; }
+.header-discover form .header-clear-search {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 42px;
+  width: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+}
+.header-discover .rf-suggestions [aria-selected=true] { box-shadow: inset 3px 0 #e74963; background: #343b4a; color: white; }
+
+.header-discover input::-webkit-search-cancel-button { display: none; }
