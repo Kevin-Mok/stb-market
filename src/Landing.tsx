@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { Brand, Wordmark } from './Brand'
+import { DayOnePreview } from './DayOnePrizes'
 import { formatIncome } from './income'
 import { Art } from './art'
 import { demoSubjects, rainbowMobytron, type Game, type PageProps } from './store'
@@ -227,10 +228,11 @@ export default function Landing({ state, go }: PageProps) {
         <div className="give-art">
           <Art art={rainbowMobytron} />
         </div>
-        <div>
+        <div className="day-one-summary">
           <small>♛ ROTFINDERS GIVEAWAY · 10 WINNERS</small>
           <h2>Day 1: Rainbow Mobytron + 9 more</h2>
           <p>25 Days of Giveaways</p>
+          <DayOnePreview />
         </div>
         <aside>
           <strong>HOW TO ENTER</strong>

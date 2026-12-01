@@ -8,6 +8,7 @@ import {goldPreview,prefix,rainbowMobytron} from './store'
 import {Art} from './art'
 import Landing from './Landing'
 import { informationLinks, informationPage } from './InformationPages'
+import {DayOneRoster} from './DayOnePrizes'
 import './public.css'
 
 export const resources=[['Buy / Sell','/market/stb'],['Go Up','/market/go-up'],['Sold Comps','/sold/stb'],['Wishlist','/wishlist'],['RotShop','/shop'],['Promos','/promos'],['Giveaways','/giveaways'],['Communities','/communities'],['FAQ','/faq'],['My Account','/account'],['Academy','/academy'],...informationLinks]
@@ -189,8 +190,8 @@ function Shop({props,tab}:{props:PageProps,tab:string}){
 const days=['Opening day','RotFinders','YGG','TRX','RotFinders','YGG','YGG','TRX','RotFinders','YGG','TRX','RotFinders','RotFinders','YGG','TRX','RotFinders','YGG','TRX','TRX','RotFinders','YGG','TRX','RotFinders','Silver','Gold']
 function Advent({props}:{props:PageProps}){
  const [day,choose]=useState(1)
- return <Panel props={props} title="25 Days of Giveaways" variant="event" lead="December 1–25 · RotFinders, TRX & YGG"><div className="pub-advent"><section><h2>Giveaway calendar</h2><div className="pub-calendar">{days.map((label,i)=><button key={i} aria-label={'Day '+(i+1)+' · '+label} aria-pressed={day===i+1} onClick={()=>choose(i+1)}><small>DEC</small><b>{i+1}</b><small>{label}</small></button>)}</div></section>
- <aside><small>DECEMBER {day}</small><h2>{day===1?'Opening day':days[day-1]}</h2>{day===1?<><Art art={rainbowMobytron}/><h3>Day 1: Rainbow Mobytron + 9 more</h3><a href="/giveaways">View giveaway →</a></>:<p>Opens December {day}.</p>}</aside></div></Panel>
+ return <Panel props={props} title="25 Days of Giveaways" variant="event" lead="December 1–25 · RotFinders, TRX & YGG · Demo giveaway"><div className="pub-advent"><section><h2>Giveaway calendar</h2><div className="pub-calendar">{days.map((label,i)=><button key={i} aria-label={'Day '+(i+1)+' · '+label+(i?' · Locked':'')} aria-pressed={day===i+1} onClick={()=>choose(i+1)}><small>DEC</small><b>{i+1}</b><small>{i>0&&<span aria-hidden="true">🔒 </span>}{label}</small></button>)}</div></section>
+ <aside><small>{day===1?'DAY 1 · OPEN TODAY':'DECEMBER '+day+' · LOCKED'}</small><h2>{day===1?"Today’s giveaway":days[day-1]}</h2>{day===1?<><h3>Day 1: Rainbow Mobytron + 9 more</h3><DayOneRoster/><a href="/giveaways">View giveaway →</a></>:<p>Opens December {day}.</p>}</aside></div></Panel>
 }
 function Middleman({props}:{props:PageProps}){
  const [step,setStep]=useState(0),[game,setGame]=useState('Steal the Brainrot'),[server,setServer]=useState('TRX'),[partner,setPartner]=useState(''),[items,setItems]=useState(''),[price,setPrice]=useState(''),[saved,save]=useState(false)

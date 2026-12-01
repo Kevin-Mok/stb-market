@@ -23,7 +23,7 @@ Open a listing and choose **Discord Listing Card**. **Single post** exports a 10
 
 ## Character artwork
 
-Marketplace cards, fictional trader portraits, the inventory picker, and image downloads use 1080 × 1080 WebPs in `public/art/hd/`. The 494 files preserve the original square framing and transparency. Known mutations have dedicated renders. Other mutations use the character’s base image, and Mundialo Campiono uses its Football render.
+Marketplace cards, fictional trader portraits, the inventory picker, and image downloads use 1080 × 1080 WebPs in `public/art/hd/`. The original catalog contains 494 files. Nine additional Day 1 prize images bring the HD library to 503. The files preserve square framing and transparency. Known mutations have dedicated renders. Other mutations use the character’s base image, and Mundialo Campiono uses its Football render.
 
 Open a listing and select its illustration to see the full-size file in a new tab. Keyboard users can tab to the artwork and press Enter.
 
@@ -32,6 +32,12 @@ The HD files ship with the app. Restoration starts from the original catalog ren
 To regenerate the files on Linux, install Node 22.12+, ImageMagick with WebP support, and a Vulkan-capable GPU. Extract the Ubuntu `realesrgan-ncnn-vulkan-20220424-ubuntu.zip` from the official April 24, 2022 release. Give its executable permission to run. With the original catalog cache and `manifest.json` in `public/catalog-art`, pass the extracted directory to the command below. The generator checks hashes for the source art, executable and model before running. [Real-ESRGAN release](https://github.com/xinntao/Real-ESRGAN/releases) · [Artwork credits](public/art/credits.txt)
 
 node scripts/upscale-catalog-art.mjs public/catalog-art /path/to/realesrgan-ncnn-vulkan
+
+The home giveaway previews four prizes. Select **+6 more** to open Day 1, then **+ 9 more prizes** to see the full roster. Future doors show their opening date. This local preview accepts no entries.
+
+The prize restore command verifies each source against its [recorded SHA-256 hash](scripts/giveaway-art-sources.json) and runs the same upscaler. Rainbow Mobytron is already in the original catalog.
+
+node scripts/restore-giveaway-art.mjs /path/to/realesrgan-ncnn-vulkan
 
 Run `npm run check:catalog-art` against a running local server using `DEMO_URL`. Run `node scripts/check-deployed-art.mjs` to compare representative live files and a listing download with this checkout. To inspect visual quality, open Coccoblade and Cupcake Koala at full size. Compare the diagonal collar, eye and transparent outlines at the same zoom level.
 

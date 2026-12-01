@@ -19,8 +19,15 @@ Brainrot character, mutation and trait artwork is sourced from the public
 RotFinders game catalogs. The artwork belongs to its respective owners.
 The WebP files in /art/hd/ are restored to 1080 x 1080 with Real-ESRGAN
 x4plus-anime. They retain the original framing, with reconstructed color
-edges and transparency. For each filename, the matching source is at
+edges and transparency. For each character or trait, the matching source is at
 https://www.rotfinders.com/assets/rots/ followed by the path after /art/hd/.
 
 Restoration software and pretrained model: Xintao Wang and the Real-ESRGAN contributors.
 https://github.com/xinntao/Real-ESRGAN/releases
+
+Day 1 giveaway artwork was observed on the public RotFinders Advent calendar.
+The Advent perk icons are sourced from https://www.rotfinders.com/assets/advent-icons/.
+Three prize variants are sourced from https://www.rotfinders.com/assets/rots/stb-m/.
+The original images are 112px (variants) and 256px (icons). The demo restores
+these to 1080px using the same Real-ESRGAN model. The source paths, dimensions,
+and SHA-256 hashes are recorded in scripts/giveaway-art-sources.json.

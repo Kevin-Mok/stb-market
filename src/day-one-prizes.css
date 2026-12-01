@@ -1,0 +1,36 @@
+.rf-give .day-one-summary { min-width: 0; flex: 1; }
+.day-one-preview { margin-top: 14px; }
+.day-one-preview ol,
+.day-one-roster ol { list-style: none; padding: 0; margin: 0; }
+.day-one-preview ol { display: flex; flex-wrap: wrap; gap: 6px; }
+.day-one-preview li,
+.day-one-roster li { display: flex; align-items: center; gap: 7px; color: #f7f2ed; }
+.day-one-preview li {
+  max-width: 100%; padding: 3px 9px 3px 6px;
+  border-radius: 8px; background: #251e24; border: 1px solid #ffffff21;
+  font-size: 12px; font-weight: 700; line-height: 1.25;
+}
+.day-one-preview li:first-child,
+.day-one-roster li:first-child { border-color: #b89851; background: #322822; }
+.day-one-preview img { width: 25px; height: 25px; object-fit: contain; }
+.day-one-rank { color: #d8c399; font-size: 11px; font-weight: 800; }
+.day-one-preview > a,
+.day-one-roster > button {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 4px 9px; margin-top: 6px;
+  color: #ffe3a1; background: #2e2529; border: 1px solid #756345; border-radius: 8px;
+  font-size: 13px; font-weight: 750; text-decoration: none;
+}
+.day-one-preview > a:focus-visible,
+.day-one-roster > button:focus-visible { outline: 2px solid #ffe3a1; outline-offset: 3px; }
+.day-one-roster { margin: 14px 0; }
+.day-one-roster > small { color: #deb96e; text-transform: uppercase; letter-spacing: .09em; }
+.day-one-roster ol { display: grid; gap: 4px; margin: 8px 0 0; }
+.day-one-roster li {
+  gap: 8px; padding: 5px 8px; border: 1px solid #ffffff1c; border-radius: 8px;
+  background: #211d28; font-size: 13px; font-weight: 700;
+}
+.day-one-roster .day-one-rank { width: 23px; text-align: center; }
+.pub-advent aside .day-one-roster img { width: 38px; height: 38px; object-fit: contain; }
+@media (max-width: 640px) {
+  .day-one-preview > a, .day-one-roster > button { min-height: 44px; }
+}
