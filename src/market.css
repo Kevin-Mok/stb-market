@@ -722,12 +722,10 @@
 .mk-wish-row span {
   margin-right: auto;
 }
-.mk-sold-by strong,
-.mk-share small {
+.mk-sold-by strong {
   display: block;
 }
-.mk-compose,
-.mk-share {
+.mk-compose {
   padding-top: 15px;
   display: grid;
   gap: 9px;

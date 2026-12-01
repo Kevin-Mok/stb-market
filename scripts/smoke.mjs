@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 // Exercise the production bundle in disposable Chrome contexts.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
@@ -62,7 +63,18 @@ try {
       .locator('.sd-review img')
       .first()
       .evaluate((img) => [img.getAttribute('src'), img.style.filter])
-    await wizard.locator('input[type=file]').setInputFiles('public/art/kitsune.png')
+    // A red lead photo and blue second photo distinguish the cover from both the gallery and the catalog art.
+    const photos = await page.evaluate(() => ['#cc1f3b', '#1f3bcc'].map(color => {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 8
+      const ctx = canvas.getContext('2d')
+      ctx.fillStyle = color
+      ctx.fillRect(0, 0, 8, 8)
+      return canvas.toDataURL('image/png').split(',')[1]
+    }))
+    await wizard.locator('input[type=file]').setInputFiles(photos.map((data, index) => ({
+      name: 'photo-' + index + '.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64'),
+    })))
     await wizard.getByText('Photos added to this draft.').waitFor()
     await wizard.getByRole('button', { name: 'Done', exact: true }).click()
     await page.getByLabel('Item name').fill(name)
@@ -101,11 +113,35 @@ try {
       art,
     )
     await dialog.getByRole('button', { name: 'Discord Listing Card' }).click()
-    const download = dialog.getByRole('link', { name: 'Save item illustration' })
+    const shareCard = page.getByRole('dialog', { name: 'Share this listing' })
+    const download = shareCard.getByRole('link', { name: 'Save item illustration' })
     assert.equal(await download.getAttribute('href'), art[0])
     assert.equal(await download.getAttribute('download'), name + art[0].slice(art[0].lastIndexOf('.')))
+    const illustrationHref = await download.getAttribute('href')
+    for (const [format, height] of [['Single post', 1350], ['Collage', 1080]]) {
+      await shareCard.getByRole('button', { name: new RegExp(format) }).click()
+      const pending = page.waitForEvent('download')
+      await shareCard.getByRole('link', { name: 'Save image', exact: true }).click()
+      const png = await readFile(await (await pending).path())
+      assert.equal(png.subarray(1, 4).toString(), 'PNG')
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, height])
+      const [art, side] = await shareCard.locator('.card-stage img').evaluate(async (img, square) => {
+        await img.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = img.naturalWidth
+        canvas.height = img.naturalHeight
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0)
+        const pixel = (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data)
+        return [pixel(square ? 290 : 540, 540), pixel(780, 540)]
+      }, height === 1080)
+      const leadPhoto = ([r, g, b]) => r > 150 && r > g * 2 && r > b * 2
+      assert.ok(leadPhoto(art), 'Export uses the first uploaded photo')
+      assert.equal(leadPhoto(side), height === 1350, 'Square card places details beside the photo')
+    }
+    await shareCard.getByRole('button', { name: 'Close share preview' }).click()
     const fullArtwork = dialog.getByRole('link', { name: /Open full-size artwork/ })
-    assert.equal(await fullArtwork.getAttribute('href'), await download.getAttribute('href'))
+    assert.equal(await fullArtwork.getAttribute('href'), illustrationHref)
     await dialog.getByRole('button', { name: 'Show listing photo 1' }).click()
     assert.equal(await fullArtwork.count(), 0)
     assert.ok(

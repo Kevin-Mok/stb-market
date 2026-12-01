@@ -17,6 +17,10 @@ npm run dev
 
 Open the local address Vite prints, normally http://127.0.0.1:5173. An occupied port makes Vite print the next available address. Use the same host, port and browser profile across visits to keep the same demo state.
 
+## Share a listing
+
+Open a listing and choose **Discord Listing Card**. **Single post** exports a 1080 × 1350 PNG. **Collage** exports a square 1080 × 1080 PNG with the artwork beside the listing details for a multi-image post. Both formats use the listing’s first photo when one is available, otherwise its catalog illustration. Save the image, copy it to the clipboard, or copy the direct listing link. **Share…** opens the device share sheet when available and otherwise copies the link. **Save item illustration** downloads the character art on its own.
+
 ## Character artwork
 
 Marketplace cards, fictional trader portraits, the inventory picker, and image downloads use 1080 × 1080 WebPs in `public/art/hd/`. The 494 files preserve the original square framing and transparency. Known mutations have dedicated renders. Other mutations use the character’s base image, and Mundialo Campiono uses its Football render.

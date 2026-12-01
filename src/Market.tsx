@@ -10,6 +10,7 @@ import {games,money,active,Empty,Modal,Pick,ItemCard,toggle} from './MarketUI'
 import Comps from './SoldComps'
 import './market.css'
 
+import { ListingCardDialog } from './ListingCardDialog'
 import { formatIncome as income } from './income'
 const wishKey = (game: Game, name: string) => game + '|' + name.trim().toLowerCase()
 type Props = PageProps
@@ -495,6 +496,7 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
     setNotice('Sent to ' + item.owner + ' in the local inbox.')
   }
   return (
+    <>
     <Modal label={item.name} close={close} kind={'mk-detail tint-' + item.art}>
       <div className="mk-detail-top">
         <div>
@@ -593,17 +595,6 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
             )
           )}
           <button onClick={() => setAction('card')}>Discord Listing Card</button>
-          {action === 'card' && (
-            <div className="mk-share">
-              <b>{item.name}</b>
-              <small>
-                {games[item.game]} · {item.mutation} · {money(item.price)}
-              </small>
-              <a href={illustration} onClick={downloadIllustration} download={item.name + illustration.slice(illustration.lastIndexOf('.'))}>
-                Save item illustration
-              </a>
-            </div>
-          )}
           {action && action !== 'card' && (
             <form className="mk-compose" onSubmit={send}>
               <strong>{action}</strong>
@@ -664,6 +655,20 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
         </button>
       </div>
     </Modal>
+    {action === 'card' && (
+      <ListingCardDialog
+        item={item}
+        illustration={illustration}
+        salePrice={sold ? state.sales.find(s => s.itemId === item.id && s.kind === 'single')?.price : undefined}
+        close={() => setAction('')}
+        original={
+          <a href={illustration} onClick={downloadIllustration} download={item.name + illustration.slice(illustration.lastIndexOf('.'))}>
+            Save item illustration
+          </a>
+        }
+      />
+    )}
+    </>
   )
 }
 

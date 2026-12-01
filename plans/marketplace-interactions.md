@@ -16,3 +16,5 @@ This release follows how a visitor moves from a Brainrot listing to its seller, 
 - Seller profiles now open from directory rows, market cards and listing details. The desktop and mobile Chrome replays covered keyboard focus, return navigation and original 1080px portraits. The production build and ten unit suites passed.
 
 - Sold Comps separates verified sale, user report and asking-price medians and ranges. Bundles show their roster and full price. The STB bundle was observed publicly. Go Up groups and full bases follow the same convention in the fictional demo. Both games passed desktop and mobile sales replays, the build and eleven unit suites.
+
+- Discord listing cards export a tall 1080 × 1350 image or a square 1080 × 1080 image. The square places the lead photo beside the listing details. Desktop and phone Chrome verified both PNG downloads, first-photo selection, clipboard content and Escape focus. The original illustration remains downloadable as WebP.

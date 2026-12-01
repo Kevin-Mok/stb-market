@@ -172,7 +172,7 @@ export default function Landing({ state, go }: PageProps) {
     ['Find it', 'Search listings by mutation, traits and income.', '/market/stb'],
     ['Deal it', 'Contact the seller or make an offer.', '/inbox'],
     ['Trade safely', 'Preview a ticket with a community middleman.', '/middleman'],
-    ['Share it', 'Open the listing card and save its illustration.', '/market/go-up'],
+    ['Share it', 'Save a listing card or copy it to share.', '/market/go-up'],
   ]
   const listed = state.items.filter((i) => i.status === 'listed'),
     spotlight = ['spot-jet', 'spot-toilet', 'spot-hound'].map((id, k) => listed.find((i) => i.id === id) || listed[k]).filter((i) => !!i)
