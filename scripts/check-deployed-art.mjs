@@ -23,6 +23,10 @@ try {
     const bytes = await response.body()
     assert.equal(bytes.toString('ascii',0,4), 'RIFF')
     assert.equal(bytes.toString('ascii',8,12), 'WEBP')
+    const file = new URL(image.url).pathname.slice('/art/hd/'.length)
+    assert.match(file, /^(?:[a-z0-9_-]+\/)+[a-z0-9_-]+\.webp$/)
+    const local = await readFile(new URL('../public/art/hd/' + file, import.meta.url))
+    assert.ok(bytes.equals(local), 'Served artwork differs from this release: ' + file)
     log(new URL(page.url()).pathname + ' loaded ' + image.url + ' (1080×1080 WebP)')
     return { url: image.url, bytes }
   }

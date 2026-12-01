@@ -23,11 +23,13 @@ Marketplace cards, fictional trader portraits, the inventory picker, and image d
 
 Open a listing and select its illustration to see the full-size file in a new tab. Keyboard users can tab to the artwork and press Enter.
 
-The HD files ship with the app. To reproduce them, use Node 22.12+ and ImageMagick with WebP support. The command reads an original catalog cache with its source receipt, validates the hashes, and writes the resized images. The original cache and receipt stay outside Git. Game artwork belongs to its respective owners. [Artwork credits](public/art/credits.txt) · [RotFinders terms](https://www.rotfinders.com/terms/)
+The HD files ship with the app. Restoration starts from the original catalog renditions. When a source contains repeated blocks of identical or nearly identical pixels, the generator first recovers the underlying pixel grid. Real-ESRGAN reconstructs contours and interior edges. Ghosts, glows and other substantially translucent illustrations keep their original opacity. The final blend retains the source colors and shading. Thin lines and facial details in the smallest sources are approximate. Game artwork belongs to its respective owners. The original cache and source receipt stay outside Git. [RotFinders terms](https://www.rotfinders.com/terms/)
 
-node scripts/upscale-catalog-art.mjs public/catalog-art
+To regenerate the files on Linux, install Node 22.12+, ImageMagick with WebP support, and a Vulkan-capable GPU. Extract the Ubuntu `realesrgan-ncnn-vulkan-20220424-ubuntu.zip` from the official April 24, 2022 release. Give its executable permission to run. With the original catalog cache and `manifest.json` in `public/catalog-art`, pass the extracted directory to the command below. The generator checks hashes for the source art, executable and model before running. [Real-ESRGAN release](https://github.com/xinntao/Real-ESRGAN/releases) · [Artwork credits](public/art/credits.txt)
 
-With the local dev server running, set `DEMO_URL` to its address and run `npm run check:catalog-art` to check the picker in Chrome. Use `node scripts/check-deployed-art.mjs` to check the published files.
+node scripts/upscale-catalog-art.mjs public/catalog-art /path/to/realesrgan-ncnn-vulkan
+
+Run `npm run check:catalog-art` against a running local server using `DEMO_URL`. Run `node scripts/check-deployed-art.mjs` to compare representative live files and a listing download with this checkout. To inspect visual quality, open Coccoblade and Cupcake Koala at full size. Compare the diagonal collar, eye and transparent outlines at the same zoom level.
 
 ## Demo marketplace activity
 

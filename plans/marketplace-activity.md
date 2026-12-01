@@ -33,3 +33,5 @@ The opening build had 303 active Steal the Brainrot listings, 18 Go Up listings,
 - HD WebP artwork. The 494 public derivatives retain the source paths and square composition. Each file is 1080 × 1080. The separate generation step checks the original source hash and output dimensions before replacing a file.
 
 - Full-size listing artwork. The illustration uses the entire available detail frame. Selecting it opens the displayed artwork in a new tab, including when a fallback image has loaded. Check keyboard focus, mobile tap targets and switching to an uploaded listing photo.
+
+- Artwork clarity. Plain enlargement preserved pixelated edges in the first 1080-pixel release. The source catalog contains 190 doubled and 158 tripled pixel grids. Recover those grids before restoration, preserve broad shading, compare close-ups of faces and diagonals at 100%, and verify both the local files and the Vercel responses. The 494 restored files total 30,262,652 bytes. Median silhouette overlap with the sources was 99.2%. Twelve predominantly translucent images retained source opacity within one 8-bit step. Nine repeated builds matched byte for byte.
