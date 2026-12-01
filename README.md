@@ -21,6 +21,8 @@ Open the local address Vite prints, normally http://127.0.0.1:5173. An occupied 
 
 Marketplace cards, fictional trader portraits, the inventory picker, and image downloads use 1080 × 1080 WebPs in `public/art/hd/`. The 494 files preserve the original square framing and transparency. Known mutations have dedicated renders. Other mutations use the character’s base image, and Mundialo Campiono uses its Football render.
 
+Open a listing and select its illustration to see the full-size file in a new tab. Keyboard users can tab to the artwork and press Enter.
+
 The HD files ship with the app. To reproduce them, use Node 22.12+ and ImageMagick with WebP support. The command reads an original catalog cache with its source receipt, validates the hashes, and writes the resized images. The original cache and receipt stay outside Git. Game artwork belongs to its respective owners. [Artwork credits](public/art/credits.txt) · [RotFinders terms](https://www.rotfinders.com/terms/)
 
 node scripts/upscale-catalog-art.mjs public/catalog-art

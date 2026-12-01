@@ -31,3 +31,5 @@ The opening build had 303 active Steal the Brainrot listings, 18 Go Up listings,
 - Sales history. All 5,000 simulated traders appear in 8,432 sales across the two games. The public pages support bounded paging, bundle details and a 14-day chart; private history keeps date filters and export. The responsive replay checked 1440 and 390 pixels, and weekly ranks exclude out-of-range dates.
 
 - HD WebP artwork. The 494 public derivatives retain the source paths and square composition. Each file is 1080 × 1080. The separate generation step checks the original source hash and output dimensions before replacing a file.
+
+- Full-size listing artwork. The illustration uses the entire available detail frame. Selecting it opens the displayed artwork in a new tab, including when a fallback image has loaded. Check keyboard focus, mobile tap targets and switching to an uploaded listing photo.

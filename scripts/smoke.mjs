@@ -104,13 +104,17 @@ try {
     const download = dialog.getByRole('link', { name: 'Save item illustration' })
     assert.equal(await download.getAttribute('href'), art[0])
     assert.equal(await download.getAttribute('download'), name + art[0].slice(art[0].lastIndexOf('.')))
+    const fullArtwork = dialog.getByRole('link', { name: /Open full-size artwork/ })
+    assert.equal(await fullArtwork.getAttribute('href'), await download.getAttribute('href'))
     await dialog.getByRole('button', { name: 'Show listing photo 1' }).click()
+    assert.equal(await fullArtwork.count(), 0)
     assert.ok(
       await dialog
         .locator('.listing-photo')
         .evaluate((img) => img.src.startsWith('data:image/webp;base64,') && img.naturalWidth > 0),
     )
     await dialog.getByRole('button', { name: 'Catalog', exact: true }).click()
+    assert.equal(await fullArtwork.getAttribute('href'), art[0])
     await dialog.getByRole('button', { name: 'Message', exact: true }).click()
     await page.getByLabel('Message to seller').fill(message)
     await button('Send message').click()

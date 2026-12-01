@@ -546,7 +546,10 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
             {photo >= 0 && item.photos?.[photo] ? (
               <img className="listing-photo" src={item.photos[photo]} alt={'Listing photo ' + (photo + 1)} />
             ) : (
-              <Art art={item} onLoadSource={setIllustration} />
+              <a className="mk-full-art" href={illustration} target="_blank" rel="noopener noreferrer"
+                aria-label={'Open full-size artwork for ' + item.name + ' in a new tab'} title="Open full-size artwork">
+                <Art art={item} onLoadSource={setIllustration} />
+              </a>
             )}
           </div>
           {!!item.photos?.length && (
