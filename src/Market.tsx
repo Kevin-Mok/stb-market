@@ -16,6 +16,7 @@ import { ListingCardDialog } from './ListingCardDialog'
 import { formatIncome as income } from './income'
 const wishKey = (game: Game, name: string) => game + '|' + name.trim().toLowerCase()
 type Props = PageProps
+const listingStart = (role: Props['state']['role']) => role === 'guest' ? '/account?next=/dashboard/listings' : '/dashboard/listings'
 function Available({ slot, open }: { slot: number; open: () => void }) {
   const top = slot < 3
   return (
@@ -57,7 +58,7 @@ function Featured({
   }
   const [expanded, setExpanded] = useState(true)
   const [spots, setSpots] = useState(false)
-  const create = () => go(role === 'guest' ? '/account' : '/dashboard/listings')
+  const create = () => go(listingStart(role))
   const reserve = () => go('/shop/featured')
   const featured = game === 'stb' ? items.filter((i) => i.status === 'listed' && i.game === game).slice(0, 2) : []
   return (
@@ -431,12 +432,13 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
             <b>Have something to sell?</b>
             <small>List your Brainrots directly in this marketplace.</small>
           </div>
-          <button
-            className="mk-primary"
-            onClick={() => go(state.role === 'guest' ? '/account' : '/dashboard/listings')}
-          >
+          <button className="mk-primary" onClick={() => go(listingStart(state.role))}>
             ＋ Create a Listing
           </button>
+        </div>
+        <div className="mk-trade-help">
+          <a href="/middleman"><span aria-hidden="true">🛡</span> Request a Middleman</a>
+          <p>Prepare a trade request for a TRX or YGG middleman.</p>
         </div>
         {results.length ? (
           <div className={'mk-grid view-' + view.toLowerCase()}>

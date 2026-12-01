@@ -36,3 +36,5 @@ This release follows how a visitor moves from a Brainrot listing to its seller, 
 Compare the home page, community directory, search and Discover controls with the public RotFinders interface. Ship each verified interaction independently.
 
 - Home and directory cards open the two community invitations published by RotFinders. Chrome checked both exact destinations at 1440px and 390px; the build and 13 test files passed.
+
+- Discover provides Request a Middleman on both game markets. Guest listing creation returns to My Listings after sign-in. Desktop keyboard and phone touch replays covered both flows.
