@@ -124,6 +124,10 @@ export default function Header(props: PageProps) {
                 aria-activedescendant={showResults && highlight >= 0 ? 'header-result-' + highlight : undefined}
                 aria-label="Marketplace search"
                 onKeyDown={event => {
+                  if (event.key === 'Escape' && showResults) {
+                    event.preventDefault()
+                    return
+                  }
                   if (!q.trim() || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return
                   event.preventDefault()
                   focus(true)
