@@ -35,7 +35,7 @@ function Publish({ item, update, close, limitReached }: { item: Item; update: Pa
     close();
   }
   return <Dialog title="Publish listing" close={close}><form onSubmit={submit}>
-    <div className="sd-review"><Art art={item.art} mutation={item.mutation} /><strong>{item.name}</strong></div>
+    <div className="sd-review"><Art art={item} /><strong>{item.name}</strong></div>
     <label>Listing type<select value={mode} onChange={e => setMode(e.target.value as Item['mode'])}><option value="sale">For sale</option><option value="trade">Trade only</option><option value="auction">Auction</option></select></label>
     {mode !== 'trade' && <label>{mode === 'auction' ? 'Starting price' : 'Price'} ($)<input type="number" step="0.01" min="0.01" required value={price} onChange={e => setPrice(e.target.value)} /></label>}
     <button disabled={limitReached} className="sd-primary">Publish listing</button>{limitReached && <p role="alert">All listing slots are in use. Record a sale to free a slot.</p>}
@@ -136,7 +136,7 @@ function Inventory(props: PageProps & { listing: boolean }) {
       {!listing && <><label>Filters<select value={filter} onChange={e => setFilter(e.target.value)}>{['All items','Selling','Brainrots','Base paints','Unlisted','Trades','Sold'].map(v => <option key={v}>{v}</option>)}</select></label>
       <label>Folder<select aria-label="Folder" value={folder} onChange={e => setFolder(e.target.value)}><option value="">All folders</option>{org.folders.map(f => <option key={f}>{f}</option>)}</select></label><button onClick={() => setFolderOpen(true)}>New folder</button></>}
     </div><div className="sd-inv-head"><small>{items.length} {items.length === 1 ? 'item' : 'items'}</small></div>
-    {items.length ? <div className="sd-grid">{items.map(i => <article key={i.id} className="sd-card"><div className="sd-art"><Art art={i.art} mutation={i.mutation} /><span>{i.status === 'inventory' ? 'Unlisted' : i.status}</span></div>
+    {items.length ? <div className="sd-grid">{items.map(i => <article key={i.id} className="sd-card"><div className="sd-art"><Art art={i} /><span>{i.status === 'inventory' ? 'Unlisted' : i.status}</span></div>
       <div className="sd-card-body"><small>{gameNames[i.game]}</small><h3>{i.name}</h3><p>{i.mutation} · Level {i.level}</p>
       <div className="sd-row">{i.status === 'inventory' && <button className="sd-primary" onClick={() => setEdit(i)}>Publish</button>}{i.status === 'listed' && <button className="sd-primary" onClick={() => setSell(i)}>Record sale</button>}
       {!listing && <button onClick={() => setOrganize(i)}>Organize</button>}</div></div></article>)}</div> :

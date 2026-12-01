@@ -47,3 +47,53 @@ test('storage accepts local thumbnails only and respects the photo limit', () =>
     assert.equal(decode(JSON.stringify(s)), null)
   }
 })
+
+test('fresh demo listings use a varied game-specific catalog and preserve their identity after reload', async () => {
+  const { catalogArtUrl } = await import('../src/catalogArt.ts')
+  const state = seed(true)
+  for (const [game, minimumVariety] of [['stb', 190], ['go-up', 12]]) {
+    const listed = state.items.filter(item => item.game === game && item.status === 'listed')
+    assert.ok(listed.every(item => item.name === item.catalogName && catalogArtUrl(game, item.catalogName)))
+    assert.ok(new Set(listed.map(item => item.catalogName)).size >= minimumVariety)
+  }
+  assert.deepEqual(decode(JSON.stringify(state)), state)
+})
+
+test('old demo listing identity upgrades preserve private rows and referenced listings', () => {
+  const state = seed(true)
+  const asLegacy = (id, name, art) => {
+    const { catalogName, ...other } = state.items.find(item => item.id === id)
+    return { ...other, name, art }
+  }
+  const newOffer = state.items.find(item => item.id === 'stb-sale-14')
+  const legacy = asLegacy(newOffer.id, 'Dragonini Ananasini', 13)
+  const named = asLegacy('stb-sale-15', 'My nickname', 14)
+  const customer = { ...legacy, id: 'inv-local', photos: ['data:image/webp;base64,YWJj'] }
+  const saved = asLegacy('stb-sale-16', 'Tralalero Tralala', 0)
+  const sold = { ...asLegacy('stb-sale-17', 'Strawberry Elephant', 1), status: 'sold' }
+  const inChat = asLegacy('stb-sale-18', 'Ballerina Cappuccina', 2)
+  const inSale = asLegacy('stb-sale-19', 'Cacto Hipopotamo', 3)
+  const edited = { ...asLegacy('stb-sale-20', 'Jetzilla', 8), price: 1234 }
+  const messages = [{ id: 'message', from: 'buyer', to: 'seller', itemId: inChat.id, text: 'Interested' }]
+  const sales = [{ ...state.sales[0], itemIds: [inSale.id] }]
+  const source = { ...state, role: 'buyer', items: [legacy, named, customer, saved, sold, inChat, inSale, edited],
+    messages, sales, saved: { buyer: [saved.id], seller: [] } }
+  assert.deepEqual(decode(JSON.stringify(source), false), source)
+  const migrated = decode(JSON.stringify(source), true)
+  assert.ok(newOffer.catalogName)
+  assert.deepEqual(migrated.items[0], newOffer)
+  assert.deepEqual(migrated.items.slice(1), source.items.slice(1))
+  assert.deepEqual(migrated.messages, source.messages)
+  assert.deepEqual(migrated.sales, source.sales)
+  assert.equal(migrated.role, source.role)
+  assert.deepEqual(migrated.saved, source.saved)
+  assert.deepEqual(decode(JSON.stringify(migrated), true), migrated)
+})
+
+
+test('source-only fresh and restored demos retain their original subjects', () => {
+  const original = seed(false)
+  assert.ok(original.items.every(item => item.catalogName === undefined))
+  assert.equal(original.items.find(item => item.id === 'fixture-4').name, 'Sky Glider')
+  assert.deepEqual(decode(JSON.stringify(original), false), original)
+})

@@ -111,8 +111,12 @@ try {
       await p.getByText('No listings match your filters.').waitFor()
       await p.locator('.mk-empty').getByRole('button',{name:'Clear filters'}).click()
       const first=p.locator('.mk-grid button').first()
-      const art=await first.locator('img').evaluate(img=>({src:img.getAttribute('src'),filter:img.style.filter,width:img.naturalWidth,height:img.naturalHeight}))
-      assert.equal(art.width,640);assert.equal(art.height,480)
+      const art=await first.locator('img').evaluate(async img=>{
+        await img.decode()
+        return {src:img.getAttribute('src'),filter:img.style.filter,width:img.naturalWidth,height:img.naturalHeight}
+      })
+      assert.ok(art.width > 0 && art.height > 0)
+      if (art.src.startsWith('/catalog-art/')) assert.equal(art.width,art.height)
       await first.click()
       const dialog=p.getByRole('dialog')
       await dialog.waitFor()

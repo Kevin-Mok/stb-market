@@ -66,11 +66,11 @@ export default function InventoryWizard({ state, update, go }: PageProps) {
       <div className="sd-toolbar"><input type="search" aria-label="Search Brainrots" placeholder={'Search '+gameNames[game]+' Brainrots'} value={search} onChange={e=>setSearch(e.target.value)} /></div>
       <div className="sd-row sd-order">{['Biggest first','A–Z'].map(t=><button key={t} aria-pressed={sort===t} onClick={()=>setSort(t)}>{t}</button>)}</div>
       <div className="sd-picker">{matches.slice(0,120).map(item=><button className="sd-pick" key={item.id} onClick={()=>{setSelected(item);setName(item.name);advance(1);}}>
-        <Art art={item.art}/><strong>{item.name}</strong>{!!item.income && <small>{formatIncome(item.income)}</small>}</button>)}</div>
+        <Art art={item}/><strong>{item.name}</strong>{!!item.income && <small>{formatIncome(item.income)}</small>}</button>)}</div>
       {!matches.length && <p role="status">No Brainrots match your search.</p>}
     </>}
     {step===1 && selected && <div className="sd-choices sd-mutations">{options.mutations.map(m=><button key={m} aria-label={m} aria-pressed={mutation===m} onClick={()=>{setMutation(m);advance(2);}}>
-      <Art art={selected.art} mutation={m}/>{m}</button>)}</div>}
+      <Art art={selected} mutation={m}/>{m}</button>)}</div>}
     {step===2 && <><p>Pick all that apply</p><div className="sd-choices">{options.traits.map(t=><button key={t} aria-pressed={traits.includes(t)} onClick={()=>setTraits(old=>old.includes(t)?old.filter(x=>x!==t):[...old,t])}>{t}</button>)}</div>
       <div className="sd-row"><button onClick={()=>{setTraits([]);advance(3);}}>No traits</button><button className="sd-primary" onClick={()=>advance(3)}>Lock in traits</button></div></>}
     {step===3 && <><div className="sd-level"><button aria-label="Decrease level" onClick={()=>setLevel(String(Math.max(1,Number(level)-1)))}>−</button>
@@ -78,9 +78,9 @@ export default function InventoryWizard({ state, update, go }: PageProps) {
       <button aria-label="Increase level" onClick={()=>setLevel(String(Math.min(options.max,Number(level)+1)))}>+</button></div>
       <input aria-label="Level slider" type="range" min={1} max={options.max} value={level} onChange={e=>setLevel(e.target.value)} />
       <div className="sd-row"><button onClick={()=>setLevel(String(options.max))}>Max ({options.max})</button><button className="sd-primary" onClick={lockLevel}>Lock in level</button></div></>}
-    {step===4 && selected && <><div className="sd-review"><Art art={selected.art} mutation={mutation}/><div><strong>Catalog image</strong><p>Photos are optional · up to 8</p></div></div>
+    {step===4 && selected && <><div className="sd-review"><Art art={selected} mutation={mutation}/><div><strong>Catalog image</strong><p>Photos are optional · up to 8</p></div></div>
       <LocalPhotos photos={photos} onChange={setPhotos}/><div className="sd-row"><button onClick={()=>{setPhotos([]);advance(5);}}>Skip photos</button><button className="sd-primary" onClick={()=>advance(5)}>Done</button></div></>}
-    {step===5 && selected && <><div className="sd-review"><Art art={selected.art} mutation={mutation}/><div><h3>{selected.name}</h3><p>{mutation} · Level {level}</p><small>{traits.join(' · ')||'No traits'}</small></div></div>
+    {step===5 && selected && <><div className="sd-review"><Art art={selected} mutation={mutation}/><div><h3>{selected.name}</h3><p>{mutation} · Level {level}</p><small>{traits.join(' · ')||'No traits'}</small></div></div>
       <form onSubmit={e=>{e.preventDefault();save();}}>
       <label>Item name<input required maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label>
       <fieldset><legend>Inventory details · only you see these</legend>

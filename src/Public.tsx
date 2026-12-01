@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import type {PageProps} from './store'
-import {goldPreview,prefix} from './store'
+import {goldPreview,prefix,rainbowMobytron} from './store'
 import {Art} from './art'
 import Landing from './Landing'
 import { informationLinks, informationPage } from './InformationPages'
@@ -92,7 +92,7 @@ const days=['Opening day','RotFinders','YGG','TRX','RotFinders','YGG','YGG','TRX
 function Advent({props}:{props:PageProps}){
  const [day,choose]=useState(1)
  return <Panel props={props} title="25 Days of Giveaways" variant="event" lead="December 1–25 · RotFinders, TRX & YGG"><div className="pub-advent"><section><h2>Giveaway calendar</h2><div className="pub-calendar">{days.map((label,i)=><button key={i} aria-label={'Day '+(i+1)+' · '+label} aria-pressed={day===i+1} onClick={()=>choose(i+1)}><small>DEC</small><b>{i+1}</b><small>{label}</small></button>)}</div></section>
- <aside><small>DECEMBER {day}</small><h2>{day===1?'Opening day':days[day-1]}</h2>{day===1?<><Art art={4} mutation="Rainbow"/><h3>Day 1: Rainbow Mobytron + 9 more</h3><a href="/giveaways">View giveaway →</a></>:<p>Opens December {day}.</p>}</aside></div></Panel>
+ <aside><small>DECEMBER {day}</small><h2>{day===1?'Opening day':days[day-1]}</h2>{day===1?<><Art art={rainbowMobytron}/><h3>Day 1: Rainbow Mobytron + 9 more</h3><a href="/giveaways">View giveaway →</a></>:<p>Opens December {day}.</p>}</aside></div></Panel>
 }
 function Middleman({props}:{props:PageProps}){
  const [step,setStep]=useState(0),[game,setGame]=useState('Steal the Brainrot'),[server,setServer]=useState('TRX'),[partner,setPartner]=useState(''),[items,setItems]=useState(''),[price,setPrice]=useState(''),[saved,save]=useState(false)
@@ -132,6 +132,6 @@ export default function Public(props:PageProps){
  if(base==='/advent')return <Advent props={props}/>
  if(base==='/faq')return <Faq/>
  if(base==='/promos')return <main className="pub pub-article"><a href="/">← Back to RotFinders</a><h1>Promos</h1><p>Deals, events and news from RotFinders.</p>{promos.map(([badge,title,desc,href],i)=><a key={badge} href={href} className={'pub-promo p-'+i}><small>{badge}</small><h2>{title}</h2><p>{desc}</p><b>Visit RotShop →</b></a>)}</main>
- if(base==='/giveaways')return <main className="pub pub-giveaways"><a href="/">← Back to RotFinders</a><h1>GIVEAWAYS</h1><article className="pub-give-card"><div><small>DECEMBER 1</small><h2>Day 1: Rainbow Mobytron + 9 more</h2><p>25 Days of Giveaways</p><a href="/advent">Open giveaway calendar →</a></div><Art art={4} mutation="Rainbow"/></article><details className="pub-box"><summary>Recent winners</summary><p>No fixture winners yet.</p></details></main>
+ if(base==='/giveaways')return <main className="pub pub-giveaways"><a href="/">← Back to RotFinders</a><h1>GIVEAWAYS</h1><article className="pub-give-card"><div><small>DECEMBER 1</small><h2>Day 1: Rainbow Mobytron + 9 more</h2><p>25 Days of Giveaways</p><a href="/advent">Open giveaway calendar →</a></div><Art art={rainbowMobytron}/></article><details className="pub-box"><summary>Recent winners</summary><p>No fixture winners yet.</p></details></main>
  return <main className="pub pub-article"><a href="/">← Back to RotFinders</a><h1>{titleMap[base]||'Page unavailable'}</h1>{base==='/academy'&&<section className="pub-box"><h2>Getting started</h2><p>Practice finding a listing and contacting its seller.</p><a href="/market/stb">Explore listings →</a></section>}</main>
 }

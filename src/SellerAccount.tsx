@@ -119,7 +119,7 @@ function Storefront({state,go,gold}:PageProps&{gold:boolean}) {
       <label>Storefront headline<input maxLength={90} value={headline} onChange={e=>{setHeadline(e.target.value);setNotice('')}}/></label><button className="sd-primary">Save storefront</button>{notice&&<p role="status">{notice}</p>}</form>:
       <div className="ap-row"><p>Membership unlocks extra storefront options.</p><button onClick={()=>go('/dashboard/membership')}>View membership perks</button></div>}
     <button onClick={()=>go('/dashboard/listings')}>Manage listings</button></section>
-    {preview&&<Dialog title={profile.display+' · Storefront'} close={()=>setPreview(false)}>{gold&&headline&&<h3>{headline}</h3>}{listed.map(i=><div className="sd-review" key={i.id}><Art art={i.art} mutation={i.mutation}/><strong>{i.name}</strong></div>)}{!listed.length&&<Empty title="No active listings"/>}</Dialog>}</>
+    {preview&&<Dialog title={profile.display+' · Storefront'} close={()=>setPreview(false)}>{gold&&headline&&<h3>{headline}</h3>}{listed.map(i=><div className="sd-review" key={i.id}><Art art={i}/><strong>{i.name}</strong></div>)}{!listed.length&&<Empty title="No active listings"/>}</Dialog>}</>
 }
 export function AccountPage(props:AccountProps) {
   const {state,go,section}=props

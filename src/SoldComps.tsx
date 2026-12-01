@@ -202,7 +202,7 @@ function CompsView({ props, game, open, paid }: CompsProps & { paid: boolean }) 
                         <span className={sale.verified ? 'mk-verified' : 'mk-pill'}>
                           {sale.verified ? '✓ Verified' : 'User-Reported'}
                         </span>
-                        <Art art={item.art} mutation={item.mutation} />
+                        <Art art={item} />
                         <div className="mk-art-title">
                           <strong>{item.name}</strong>
                           <span>{item.mutation}</span>

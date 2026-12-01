@@ -1,5 +1,5 @@
 import { catalogOptions, listingKinds } from './catalogOptions'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import type { Game, Item, PageProps } from './store'
 import { Art, artUrl } from './art'
 import { emptyFilters, selectListings, type Filters } from './marketFilters'
@@ -452,6 +452,7 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
 function Detail({ props, item, close }: { props: Props; item: Item; close: () => void }) {
   const { state, update, go } = props
   const [photo, setPhoto] = useState(-1)
+  const [illustration, setIllustration] = useState(() => artUrl(item))
   const [action, setAction] = useState('')
   const [text, setText] = useState('')
   const [price, setPrice] = useState('')
@@ -467,6 +468,22 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
     setText('')
     setPrice('')
     setAction(next)
+  }
+  async function downloadIllustration(event: MouseEvent<HTMLAnchorElement>) {
+    const { href, download } = event.currentTarget
+    if (new URL(href).origin === location.origin) return
+    event.preventDefault()
+    try {
+      const response = await fetch(href, { credentials: 'omit' })
+      if (!response.ok) throw Error()
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(await response.blob())
+      link.download = download
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    } catch {
+      setNotice('The image host could not provide the download. Try again when it is available.')
+    }
   }
   function send(event: FormEvent) {
     event.preventDefault()
@@ -528,7 +545,7 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
             {photo >= 0 && item.photos?.[photo] ? (
               <img className="listing-photo" src={item.photos[photo]} alt={'Listing photo ' + (photo + 1)} />
             ) : (
-              <Art art={item.art} mutation={item.mutation} />
+              <Art art={item} onLoadSource={setIllustration} />
             )}
           </div>
           {!!item.photos?.length && (
@@ -592,7 +609,7 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
               <small>
                 {games[item.game]} · {item.mutation} · {money(item.price)}
               </small>
-              <a href={artUrl(item.art)} download={item.name + (item.art === 99 ? '.svg' : '.png')}>
+              <a href={illustration} onClick={downloadIllustration} download={item.name + illustration.slice(illustration.lastIndexOf('.'))}>
                 Save item illustration
               </a>
             </div>

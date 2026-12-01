@@ -6,4 +6,6 @@ scripts/
 .aws/
 .codex/
 node_modules/
+public/catalog-art/
+dist/
 .env*

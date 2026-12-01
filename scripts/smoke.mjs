@@ -44,7 +44,7 @@ try {
     await signIn('seller')
     await visit('/dashboard/inventory/add')
     await button(width === 1440 ? 'Steal the Brainrot' : 'Go Up').click()
-    // Select an illustrated catalog entry so the replay tests its actual tint and crop.
+    // Follow the selected catalog illustration through a nickname, wishlist, detail and download.
     const wizard = page.getByRole('dialog')
     await wizard
       .getByRole('button', { name: width === 1440 ? /Skibidi Toilet/ : /Kitsune/ })
@@ -100,6 +100,10 @@ try {
       await dialog.locator('.mk-detail-art img').evaluate((img) => [img.getAttribute('src'), img.style.filter]),
       art,
     )
+    await dialog.getByRole('button', { name: 'Discord Listing Card' }).click()
+    const download = dialog.getByRole('link', { name: 'Save item illustration' })
+    assert.equal(await download.getAttribute('href'), art[0])
+    assert.equal(await download.getAttribute('download'), name + art[0].slice(art[0].lastIndexOf('.')))
     await dialog.getByRole('button', { name: 'Show listing photo 1' }).click()
     assert.ok(
       await dialog

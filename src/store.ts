@@ -1,9 +1,12 @@
 import { catalogOptions, listingKinds } from './catalogOptions.ts'
+import { catalogArtUrl, hasCatalogArt } from './catalogArt.ts'
+import { pickerEntries } from './pickerEntries.ts'
 export type Game = 'stb' | 'go-up'
 export type Role = 'guest' | 'buyer' | 'seller'
 export type Item = {
   id: string
   name: string
+  catalogName?: string
   game: Game
   mutation: string
   traits: string[]
@@ -23,6 +26,7 @@ type Message = { id: string; itemId: string; from: string; to: string; text: str
 type Sale = {
   id: string
   itemId: string
+  itemIds?: string[]
   owner: string
   price: number
   date: string
@@ -53,24 +57,25 @@ export function goldPreview(role: Role): boolean {
     return false
   }
 }
-export function seed(): State {
-  const names = [
-    'Tralalero Tralala',
-    'Strawberry Elephant',
-    'Ballerina Cappuccina',
-    'Cacto Hipopotamo',
-    'Sky Glider',
-    'Propeller Axolotl',
-    'Cloud Sheep',
-    'Rocket Bird',
-  ]
+const originalNames = [
+  'Tralalero Tralala',
+  'Strawberry Elephant',
+  'Ballerina Cappuccina',
+  'Cacto Hipopotamo',
+  'Sky Glider',
+  'Propeller Axolotl',
+  'Cloud Sheep',
+  'Rocket Bird',
+]
+
+function originalFixtures(): State {
   const mutations = ['Darkness', 'Rainbow', 'Gold', 'Diamond', 'Lava', 'Silver', 'Hacker', 'Fairy']
   const items: Item[] = Array.from({ length: 40 }, (_, i) => {
     const art = i % 8
     return {
       id: 'fixture-' + i,
       postedAt: new Date(Date.now() - i * 21600000).toISOString(),
-      name: names[art],
+      name: originalNames[art],
       game: art < 4 ? 'stb' : 'go-up',
       mutation: mutations[(i + Math.floor(i / 8)) % 8],
       traits: [(art < 4 ? catalogOptions.stb : catalogOptions['go-up']).traits[i % 4]],
@@ -139,7 +144,7 @@ export function seed(): State {
     { ...items[0], art: 13, id: 'catalog-offer-dragonini', name: 'Dragonini Ananasini', owner: 'Cinder' },
     { ...items[1], art: 14, id: 'catalog-offer-cocofanto', name: 'Cocofanto Elefanto', owner: 'Comet' },
   )
-  // Recreate the captured feed sizes with local offers and original artwork.
+  // The original fixtures also identify untouched listings in older saved states.
   for (const game of ['stb', 'go-up'] as const) {
     const catalog = [...new Map(items.filter((i) => i.game === game).map((i) => [i.art, i])).values()]
     const targets = game === 'stb' ? [256, 47] : [15, 3]
@@ -192,6 +197,60 @@ export function seed(): State {
     following: { buyer: [], seller: [] },
   }
 }
+export const demoSubjects = ([
+  ['stb', 'Tralalero Tralala'], ['stb', 'Strawberry Elephant'], ['stb', 'Ballerina Cappuccina'], ['stb', 'Cacto Hipopotamo'],
+  ['go-up', 'Devil Centipede'], ['go-up', 'Chainsawtron'], ['go-up', 'Gigaclops'], ['go-up', 'Wendigo'],
+] as const).map(([game, catalogName], art) => ({
+  game, name: hasCatalogArt ? catalogName : originalNames[art], catalogName,
+  art: hasCatalogArt && game === 'go-up' ? 99 : art,
+}))
+export const rainbowMobytron = { game: 'stb', name: 'Mobytron', catalogName: 'Mobytron', mutation: 'Rainbow', art: 99 } as const
+
+function picturedSubjects(game: Game) {
+  return pickerEntries[game].map(([name]) => name).filter(name => catalogArtUrl(game, name))
+}
+const availableSubjects = { stb: picturedSubjects('stb'), 'go-up': picturedSubjects('go-up') }
+
+function applyFixtureArtwork(item: Item) {
+  const pool = availableSubjects[item.game]
+  const ordinal = Number(item.id.slice(item.id.lastIndexOf('-') + 1))
+  let subject: string = demoSubjects[item.art]?.catalogName ?? item.name
+  if (pool.length && item.id.startsWith(item.game + '-')) {
+    const offset = item.mode === 'trade' ? Math.floor(pool.length / 2) : 0
+    subject = pool[(ordinal + offset) % pool.length]
+  } else if (pool.length && item.game === 'go-up' && item.id.startsWith('fixture-')) {
+    subject = pool[(Math.floor(ordinal / 8) * 4 + ordinal % 4) % pool.length]
+  }
+  if (subject !== item.name) item.art = 99
+  item.name = subject
+  item.catalogName = subject
+}
+
+export function seed(useCatalogArt = hasCatalogArt): State {
+  const fresh = originalFixtures()
+  if (useCatalogArt) fresh.items.forEach(applyFixtureArtwork)
+  return fresh
+}
+
+let oldListings: Map<string, Item> | undefined
+function restoreFixtureArtwork(state: State) {
+  if (!state.items.some(item => !item.catalogName && item.status === 'listed')) return
+  oldListings ??= new Map(originalFixtures().items.filter(item => item.status === 'listed').map(item => [item.id, item]))
+  const protectedIds = new Set([
+    ...Object.values(state.saved).flat(), ...state.messages.map(message => message.itemId),
+    ...state.sales.flatMap(sale => [sale.itemId, ...(Array.isArray(sale.itemIds) ? sale.itemIds : [])]),
+  ])
+  for (const item of state.items) {
+    if (item.catalogName || item.status !== 'listed' || item.photos?.length || protectedIds.has(item.id)) continue
+    const original = oldListings.get(item.id)
+    if (original && item.name === original.name && item.art === original.art && item.game === original.game &&
+        item.owner === original.owner && item.mode === original.mode && item.price === original.price &&
+        item.mutation === original.mutation && item.level === original.level && item.income === original.income &&
+        item.traits.length === original.traits.length && item.traits.every((trait, index) => trait === original.traits[index])) {
+      applyFixtureArtwork(item)
+    }
+  }
+}
 const obj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && !!v && !Array.isArray(v)
 const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
 const dict = (v: unknown) => obj(v) && strings(v.buyer) && strings(v.seller) && Object.values(v).every(strings)
@@ -201,6 +260,7 @@ function validItem(i: unknown) {
   return (
     obj(i) &&
     fields(i, ['id', 'name', 'mutation', 'owner']) &&
+    (i.catalogName === undefined || typeof i.catalogName === 'string') &&
     ['stb', 'go-up'].includes(String(i.game)) &&
     ['inventory', 'listed', 'sold'].includes(String(i.status)) &&
     ['sale', 'trade', 'auction'].includes(String(i.mode)) &&
@@ -212,7 +272,7 @@ function validItem(i: unknown) {
     [i.art, i.level, i.price, i.income].every(finite)
   )
 }
-export function decode(raw: string): State | null {
+export function decode(raw: string, useCatalogArt = hasCatalogArt): State | null {
   try {
     const s: unknown = JSON.parse(raw)
     if (
@@ -241,7 +301,9 @@ export function decode(raw: string): State | null {
       )
     )
       return null
-    return s as State
+    const state = s as State
+    if (useCatalogArt) restoreFixtureArtwork(state)
+    return state
   } catch {
     return null
   }

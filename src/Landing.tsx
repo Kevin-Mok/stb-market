@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { Brand, Wordmark } from './Brand'
 import { formatIncome } from './income'
-import { Art, artUrl } from './art'
-import type { Game, PageProps } from './store'
+import { Art } from './art'
+import { demoSubjects, rainbowMobytron, type Game, type PageProps } from './store'
 export function Welcome({
   close,
   go,
@@ -78,7 +78,7 @@ export function Welcome({
         <span className="rf-sweep" />
         {[0, 1, 2, 5, 6, 7].map((n, i) => (
           <span key={n} className={'radar-item radar-' + i}>
-            <Art art={n} />
+            <Art art={demoSubjects[n]} />
           </span>
         ))}
         <Wordmark />
@@ -175,7 +175,7 @@ export default function Landing({ state, go }: PageProps) {
     ['Share it', 'Open the listing card and save its illustration.', '/market/go-up'],
   ]
   const listed = state.items.filter((i) => i.status === 'listed'),
-    spotlight = [8, 9, 10].map((n, k) => listed.find((i) => i.art === n) || listed[k]).filter((i) => !!i)
+    spotlight = ['spot-jet', 'spot-toilet', 'spot-hound'].map((id, k) => listed.find((i) => i.id === id) || listed[k]).filter((i) => !!i)
   return (
     <main className="rf-home">
       <section className="rf-advent">
@@ -211,7 +211,7 @@ export default function Landing({ state, go }: PageProps) {
             >
               <span className="spot-image">
                 <b>{item.game === 'go-up' ? 'GO UP' : 'STB'}</b>
-                <Art art={item.art} mutation={item.mutation} />
+                <Art art={item} />
               </span>
               <span className="spot-info">
                 <small>{item.mutation}</small> ⚡ ❄<strong>{item.name}</strong>
@@ -225,7 +225,7 @@ export default function Landing({ state, go }: PageProps) {
       </section>
       <section className="rf-give">
         <div className="give-art">
-          <Art art={1} mutation="Rainbow" />
+          <Art art={rainbowMobytron} />
         </div>
         <div>
           <small>♛ ROTFINDERS GIVEAWAY · 10 WINNERS</small>
@@ -251,11 +251,11 @@ export default function Landing({ state, go }: PageProps) {
         <h2>Choose your marketplace</h2>
         <div className="pick-game" role="group" aria-label="Game marketplaces">
           {([
-            ['stb', 'STB', 'Steal the Brainrot', 8],
-            ['go-up', 'GO UP', 'GoUp for Brainrots', 5],
+            ['stb', 'STB', 'Steal the Brainrot', { game: 'stb', name: 'Jetzilla', catalogName: 'Jetzilla', art: 8 }],
+            ['go-up', 'GO UP', 'GoUp for Brainrots', demoSubjects[5]],
           ] as const).map(([id, badge, title, art]) => (
             <button key={id} data-game={id} aria-pressed={game === id} onClick={() => setGame(id)}>
-              <img src={artUrl(art)} width="640" height="480" alt="" />
+              <Art art={art} decorative />
               <strong>{badge}</strong>
               <span>{title}</span>
             </button>
@@ -273,14 +273,14 @@ export default function Landing({ state, go }: PageProps) {
         <div className="learn-stage">
           <b>{lessons[lesson][0]}</b>
           <div>
-            {[0, 1, 2, 3, 4].map((art, i) => (
+            {demoSubjects.slice(0, 5).map((art, i) => (
               <button
-                key={art}
+                key={art.name}
                 onClick={() => go(lessons[lesson][2])}
-                aria-label={lessons[lesson][0] + ' · ' + state.items.find((it) => it.art === art)?.name}
+                aria-label={lessons[lesson][0] + ' · ' + art.name}
               >
                 <Art art={art} />
-                <small>{state.items.find((it) => it.art === art)?.name}</small>
+                <small>{art.name}</small>
                 <strong>${45 + i * 12}</strong>
               </button>
             ))}
@@ -304,7 +304,7 @@ export default function Landing({ state, go }: PageProps) {
           {Array.from({ length: Math.min(listed.length, 4) }, (_, i) => listed[(slide + i) % listed.length]).map(
             (it) => (
               <button key={it.id} onClick={() => go('/listing/' + it.id)}>
-                <Art art={it.art} mutation={it.mutation} />
+                <Art art={it} />
                 <b>{it.name}</b>
                 <small>
                   {it.game.toUpperCase()} · ${it.price}

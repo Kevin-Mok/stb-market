@@ -64,7 +64,7 @@ export function ItemCard({ item, open, featured = false }: { item: Item; open: (
     <article className={'mk-item ' + (featured ? 'mk-feature-card' : '')}>
       <button className="mk-card-link" onClick={open} aria-label={'View ' + item.name}>
         <div className={'mk-art-bed art-' + item.art}>
-          <Art art={item.art} mutation={item.mutation} />
+          <Art art={item} />
           <div className="mk-art-title">
             <strong>{item.name}</strong>
             <span>{item.mutation}</span>
