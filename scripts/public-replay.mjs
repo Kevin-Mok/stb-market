@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+const base=new URL(process.env.DEMO_URL||'http://127.0.0.1:5173')
+assert.ok(['localhost','127.0.0.1','[::1]'].includes(base.hostname))
+const browser=await chromium.launch({channel:'chrome'})
+const log=s=>console.log((process.argv.includes('--plain')?'':'🧭 ')+s)
+try{
+ for(const width of [1440,390]){
+  const context=await browser.newContext({viewport:{width,height:width===390?844:900},hasTouch:width===390})
+  const errors=[]
+  await context.route('**/*',r=>{if(new URL(r.request().url()).origin===base.origin)return r.continue();errors.push(r.request().url());return r.abort()})
+  const p=await context.newPage();p.setDefaultTimeout(2500);p.on('pageerror',e=>errors.push(e.message))
+  const visit=path=>p.goto(new URL(path,base).href)
+  await visit('/members');await p.getByRole('dialog',{name:'Members'}).waitFor()
+  await p.getByRole('searchbox',{name:'Search members'}).fill('zz-unmatched');await p.getByText('No matching members.').waitFor()
+  await p.keyboard.press('Escape');await p.waitForURL(base.origin+'/')
+  await visit('/leaderboard');await p.getByRole('button',{name:'Invites',exact:true}).click()
+  await p.getByRole('button',{name:'Founders',exact:true}).click()
+  await visit('/advent');await p.getByRole('button',{name:/^Day 2 ·/}).click();await p.getByText('Opens December 2.').waitFor()
+  await visit('/shop/upgrades');await p.getByRole('button',{name:/10 Bumps/}).click();assert.equal(await p.getByRole('button',{name:/10 Bumps/}).getAttribute('aria-pressed'),'true')
+  await p.getByRole('button',{name:'Buy Bumps',exact:true}).click();await p.getByRole('button',{name:'Choose demo account'}).waitFor()
+  await visit('/middleman');await p.getByRole('heading',{name:'Middleman Ticket Builder'}).waitFor()
+  await visit('/communities');await p.getByRole('button',{name:'Middlemen',exact:true}).click()
+  await visit('/faq');await p.locator('summary').first().click();assert.equal(await p.locator('details[open]').count(),1)
+  for(const path of ['/members','/leaderboard','/advent','/shop','/shop/featured','/shop/upgrades','/shop/supporters','/middleman','/communities','/faq','/promos','/giveaways']){
+   await visit(path);await p.locator('main').first().waitFor()
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' overflow')
+  }
+  const information=[
+   ['/patch-notes','Patch notes'], ['/terms','Terms of Service'], ['/privacy','Privacy Policy'],
+   ['/refund-policy','Refund & Cancellation Policy'], ['/community-guidelines','Community Guidelines'],
+   ['/middleman-standards','Middleman Standards & Tipping Policy'],
+  ]
+  for(const [path,title] of information){
+   await p.locator('footer').getByRole('link',{name:title,exact:true}).click()
+   await p.getByRole('heading',{name:title,level:1,exact:true}).waitFor()
+   assert.equal(new URL(p.url()).pathname,path)
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' overflow')
+  }
+  assert.deepEqual(errors,[]);log(width+'px · 18 routes, member search, rank tabs, calendar lock, shop tier, FAQ, overlay close and six footer articles')
+  await context.close()
+ }
+}finally{await browser.close()}

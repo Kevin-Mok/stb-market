@@ -1,0 +1,90 @@
+// Labels observed in each public marketplace.
+export const catalogOptions={
+  "stb": {
+    "mutation": [
+      "Default",
+      "Gold",
+      "Diamond",
+      "Rainbow",
+      "Jungle",
+      "Galaxy",
+      "Zombie",
+      "Dreamy",
+      "Ice&Fire",
+      "Carnival",
+      "Aqua",
+      "Neon",
+      "Halloween",
+      "Chocolate",
+      "Lovely",
+      "Toxic",
+      "Darkness",
+      "Christmas",
+      "Heaven",
+      "Void",
+      "Crystal",
+      "Magical",
+      "Gothic",
+      "Football",
+      "Summer",
+      "Rave",
+      "Spooky",
+      "Dia De Muertos",
+      "Bee"
+    ],
+    "traits": [
+      "Lightning",
+      "Frost",
+      "Firework",
+      "Cupid",
+      "Glitch",
+      "Wave",
+      "Tung",
+      "Carp",
+      "Bats",
+      "Forest",
+      "Pumpkin",
+      "Ghost",
+      "Honey",
+      "Cake",
+      "Skibidi"
+    ]
+  },
+  "go-up": {
+    "mutation": [
+      "Default",
+      "Silver",
+      "Gold",
+      "Rainbow",
+      "Crystal",
+      "Blood Moon",
+      "Candy",
+      "Cyber",
+      "Party",
+      "Black & White",
+      "Aqua",
+      "Lava",
+      "Football",
+      "Summer",
+      "Dreamy",
+      "Galaxy",
+      "Radioactive",
+      "Hacker",
+      "Halloween",
+      "Dia de Muertos",
+      "Fairy"
+    ],
+    "traits": [
+      "Rain",
+      "Fire",
+      "Lightning",
+      "Wave",
+      "Lava",
+      "Asteroid",
+      "Hacker",
+      "Ghost",
+      "Pumpkin"
+    ]
+  }
+}
+export const listingKinds=["Single Item", "Bundle", "Full Base", "Base Paint", "Painting Service"]

@@ -1,0 +1,54 @@
+.theme-note {display:inline-block;margin-left:.6rem}
+:root[data-theme=light] {
+  color-scheme:light;
+  color:#202638;
+  background:#f3f4f7;
+  --panel:#fff;--line:#c5cbd6;--muted:#465168;
+}
+[data-theme=light] :is(.rf-footer,.rf-header,.rf-welcome,.rf-advent,.rf-give,.rf-chooser,.rf-supporter,.rf-home-tools article,.learn-stage,.home-shop article,.home-community article,.rf-drop,.rf-suggestions,.snow-toggle,.rf-toast) {
+  color:#f7f8fb;color-scheme:dark;
+}
+[data-theme=light] .rf-footer {background:#202533}
+[data-theme=light] .rf-hero-brand {background:radial-gradient(ellipse,#d9dce6,transparent 72%)}
+[data-theme=light] :is(.rf-page,.pub-article,.pub-ticket,.pub-giveaways,.pub-communities) {
+  color:#202638;--pu-muted:#465168;--pu-surface:#fff;--pu-line:#c5cbd6
+}
+[data-theme=light] .rf-page :is(button,input,textarea,select,.bubble) {
+  color:#202638;background:#f5f6fa;border-color:#b5bdca
+}
+[data-theme=light] :is(.thread span,.rf-page p,.rf-page small) {color:#465168}
+[data-theme=light] :is(.pub-article,.pub-ticket,.pub-giveaways,.pub-communities) :is(a,summary) {color:#214f85}
+[data-theme=light] :is(.pub-article,.pub-ticket,.pub-communities) :is(button,.pub-action,input,textarea,select) {color:#21334d;background:#edf1f6;border-color:#b4becd}
+[data-theme=light] :is(.pub-promo,.pub-give-card,.pub-banner) {color:#f4f5fa;background-color:#191b24;--pu-muted:#b5bccc}
+[data-theme=light] .pub-promo :is(h2,b),[data-theme=light] .pub-give-card a {color:#e9f1ff}
+[data-theme=light] .mk {
+  color:#202638;--m-surface:#fff;--m-panel:#fff;--m-field:#fff;--m-text:#202638;--m-line:#bac3d1;--m-muted:#4b586f
+}
+[data-theme=light] .mk :is(.mk-featured,.mk-modal,.mk-slot,.mk-comp-card,.mk-art-bed,.mk-comps-intro>div,.mk-segment) {
+  color:#f7f8fb;--m-surface:#13161e;--m-panel:#191d26;--m-field:#0d0f15;--m-text:#f7f8fb;--m-line:#303644;--m-muted:#a7afbe
+}
+[data-theme=light] .mk-slogan {color:#303446;text-shadow:0 0 9px var(--m-glow)}
+[data-theme=light] .mk-discover h2 small,[data-theme=light] .mk-comps>p {color:#4b586f}
+[data-theme=light] .mk :is(.mk-filter-bar,.mk-comps-layout>aside,.mk-multi-menu) {background:#fff}
+[data-theme=light] .mk :is(.mk-field,.mk-multi-menu label) {color:#43526b}
+[data-theme=light] .mk :is(.mk-filter-bar,.mk-comps-layout>aside) :is(select,input) {color-scheme:light}
+[data-theme=light] .mk-discover .mk-eyebrow,[data-theme=light] .mk-comps>.mk-eyebrow {color:#633246}
+[data-theme=light] .mk-card-foot {color:#33415a}
+[data-theme=light] :is(.mk-comp-card,.mk-feature-card) .mk-card-foot {color:#d8dfea}
+[data-theme=light] .mk-gates button {color:#4c596f}
+[data-theme=light] .sd-shell .sd-nav {background:#fff;border-color:var(--sd-line)}
+[data-theme=light] .sd-shell .sd-nav [aria-current=page] {color:#203450;background:#dce4f1;border-color:#b0bed1}
+[data-theme=light] .sd-shell :is(button.sd-primary,button[aria-pressed=true]) {color:#fff}
+[data-theme=light] .sd-shell .ap-plan-current {color:#322a1f;background:#fcf6e6;border-color:#ba9f63}
+[data-theme=light] .sd-shell .ap-preview {color:#6b5108}
+[data-theme=light] .sd-shell .ap-plans ul {color:#465168}
+[data-theme=light] :is(.home-shop,.home-community,.rf-learn,.home-feature,.rf-hero) button {color:#f7f8fb}
+[data-theme=light] :is(.home-shop>small,.home-community>small,.home-feature>small) {color:#715715}
+/* The startup canvas uses an inline dark background until the app hydrates. */
+:root[data-theme=light] body {background:#f3f4f7 !important}
+[data-theme=light] :is(.rf-advent,.rf-welcome,.rf-header,.rf-give,.rf-chooser,.rf-supporter,.rf-home-tools article,.rf-footer) {--muted:#b4b6c1;--line:#3f4553}
+[data-theme=light] :is(.home-shop,.home-community) {background:#fff;border-color:#c5cbd6}
+[data-theme=light] .rf-hero-brand svg path[fill="#fff"] {fill:#232c40}
+[data-theme=light] .mk-modal .mk-field {color:#c1cad9}
+[data-theme=light] .sd-shell .sd-steps li[aria-current] span {color:#fff}
+[data-theme=light] .sd-shell .sd-error,[data-theme=light] .sd-shell [role=alert] {color:#9c2436}

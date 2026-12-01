@@ -1,0 +1,62 @@
+# RotFinders local recreation
+
+Browse Steal the Brainrot and Go Up, compare fictional sales, or switch between a local buyer and seller to complete a trade. Vite serves the app on loopback. After setup, the catalog, artwork, fonts, messages and account data work offline.
+
+## Start
+
+Use Node 22.12 or newer and npm in this directory. Install the pinned dependencies once. The local Chrome browser is required only for browser replays.
+
+npm ci
+
+npm run dev
+
+Open the local address Vite prints, normally http://127.0.0.1:5173. An occupied port makes Vite print the next available address. Use the same host, port and browser profile across visits to keep the same demo state.
+
+## Complete a trade
+
+1. From Welcome choose **Sign in with Discord** to open the local session chooser. You can also reach **My Account** from the footer. Select **Continue as demo seller**.
+2. Open **My Inventory → + Add Item**. Pick a game and a brainrot, choose its mutation and traits, enter a level, skip Photos or choose up to eight local images, then give the item a distinctive name. Save it. On its inventory card, select **Publish**, enter a price and choose **Publish listing**.
+3. Switch to the demo buyer using the account menu or footer. Search the same game for the distinctive name. Alternatively open **Wishlist → My Wishlist**, enter the name under the same game, and open **Matches**.
+4. Open the listing, choose **Message**, enter a message and send. Switch back to the demo seller, open **Inbox** and select the conversation.
+5. Open the item's card in **My Inventory**, select **Record sale**, enter a price and confirm. Find the item in **Sold History**. The active listing leaves buyer search and wishlist matches.
+
+To inspect the paid-feature simulation, open **Membership & Perks → Preview Gold locally**. This enables income, level and trait filters in Sold Comps, a sale price chart, CSV export, and a storefront preview for the selected identity. **Return to Free** restores the free-tier gates.
+
+The guest welcome, buyer, and seller share the same public fixture market on this origin. The dashboard, saved items, wishlist, follows and inbox use the selected identity. State survives a refresh. The sessions model marketplace behavior on one device. No real sign-in, message, purchase or payment occurs.
+
+## Reset
+
+Open **My Account → Reset local data → Confirm reset**. The welcome screen reopens with the original seeded market. Reset applies to both identities on this browser origin. Clearing browser storage also removes local changes. The footer’s Light and Dark controls save the appearance preference separately for the guest, buyer and seller. Reduced motion follows the browser or operating-system setting.
+
+## Review and verification
+
+- [Coverage and discovery queue](docs/coverage.md) links source evidence, routes, replay outcomes and remaining work.
+- [Visual comparison](docs/reference/compare.html) includes 16 desktop/mobile pairs, side-by-side and overlay controls. Open it from the project, or at /docs/reference/compare.html on the dev server.
+- [Private layout comparison](docs/reference/private-compare.html) contains six pairs of sanitized source wireframes and local fixture screenshots for Overview, My Inventory and the intake wizard.
+- [Reference measurements and source ledger](docs/reference/README.md), [market behavior](docs/market.md), [seller behavior](docs/seller.md), [secondary dashboard panels](docs/seller-secondary.md), [ancillary public pages](docs/public.md), and [asset manifest](docs/assets.md) provide supporting detail.
+- [Manual smoke procedures](docs/smoke-tests.md) cover navigation, keyboard controls, and the two-account trade.
+- [Implementation plan](plans/rotfinders.md) records verification and handoff.
+
+Run type checking and bundle production files, test the store/market/seller logic, then run the isolated production replay. The replay starts its own preview server and blocks all external requests.
+
+npm run build
+
+npm test
+
+npm run smoke
+
+With the dev server running, these additional Chrome replays exercise market controls, responsive thresholds and seller sections. Set DEMO_URL to the printed local origin if Vite selected a different port.
+
+node scripts/market-replay.mjs
+
+node scripts/seller-replay.mjs
+
+node scripts/public-replay.mjs
+
+node scripts/session-replay.mjs
+
+node scripts/comp-filter-replay.mjs
+
+node scripts/theme-replay.mjs
+
+The seller replay writes local fixture screenshots and measurements under docs/reference/private-local. All browser tests use disposable sessions. The generated dist directory contains the app and its runtime assets. Research screenshots stay in docs.

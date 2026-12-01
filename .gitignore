@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+.vercel
+.env*
+.vercel/
+.env
+.env.*
+.agents/
+.aws/
+.codex/
+docs/
+prompts/
+plans/rotfinders.md
+scripts/capture-public.mjs

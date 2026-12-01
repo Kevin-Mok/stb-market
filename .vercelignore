@@ -1,0 +1,9 @@
+docs/
+prompts/
+tests/
+scripts/
+.agents/
+.aws/
+.codex/
+node_modules/
+.env*

@@ -1,0 +1,777 @@
+import { catalogOptions, listingKinds } from './catalogOptions'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { Game, Item, PageProps } from './store'
+import { Art, artUrl } from './art'
+import { emptyFilters, selectListings, type Filters } from './marketFilters'
+import {games,money,active,Empty,Modal,Pick,ItemCard} from './MarketUI'
+import Comps from './SoldComps'
+import './market.css'
+
+import { formatIncome as income } from './income'
+const wishKey = (game: Game, name: string) => game + '|' + name.trim().toLowerCase()
+type Props = PageProps
+type ListKind = 'saved' | 'following' | 'wishes'
+
+function toggle(props: Props, kind: ListKind, value: string) {
+  if (props.state.role === 'guest') return props.go('/account?next=' + encodeURIComponent(props.path))
+  props.update((s) => {
+    if (s.role === 'guest') return s
+    const previous = s[kind][s.role] ?? []
+    return {
+      ...s,
+      [kind]: {
+        ...s[kind],
+        [s.role]: previous.includes(value) ? previous.filter((v) => v !== value) : [...previous, value],
+      },
+    }
+  })
+}
+function Available({ slot, open }: { slot: number; open: () => void }) {
+  const top = slot < 3
+  return (
+    <article className="mk-slot">
+      <div className="mk-slot-illustration">
+        <b>Available · spot #{slot}</b>
+        <div>
+          <s>${top ? 10 : 5}</s> <strong>${top ? 6 : 3}</strong> /day
+        </div>
+        <em>EARLY PRICE</em>
+      </div>
+      <div>
+        <small>
+          {top ? 'TOP ROW · MOST SEEN' : 'FEATURED'} · SPOT {slot}
+        </small>
+        <button className="mk-gold" onClick={open}>
+          ★ &nbsp;Reserve this spot
+        </button>
+      </div>
+    </article>
+  )
+}
+
+function Featured({
+  game,
+  items,
+  open,
+  go,
+  role,
+}: {
+  game: Game
+  items: Item[]
+  open: (item: Item) => void
+  go: Props['go']
+  role: string
+}) {
+  const [expanded, setExpanded] = useState(true)
+  const [spots, setSpots] = useState(false)
+  const create = () => go(role === 'guest' ? '/account' : '/dashboard/listings')
+  const reserve = () => go('/shop/featured')
+  const featured = game === 'stb' ? items.filter((i) => i.status === 'listed' && i.game === game).slice(0, 2) : []
+  return (
+    <section className="mk-featured">
+      <div className="mk-feature-head">
+        <h2>
+          <i>★</i> Featured
+        </h2>
+        <small>{5 - featured.length} open · from $3/day</small>
+        <div className="mk-feature-actions">
+          <button className="mk-gold" onClick={reserve}>
+            Feature a listing
+          </button>
+          <button className="mk-primary" onClick={create}>
+            ＋ Create a listing
+          </button>
+          <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Hide ﹀' : 'Show ﹀'}
+          </button>
+        </div>
+      </div>
+      {expanded && (
+        <>
+          <b className={'mk-top-spots ' + (featured.length ? '' : 'no-feature')}>★ TOP SPOTS</b>
+          <div className={'mk-spots ' + (!featured.length ? 'no-feature' : '') + (spots ? ' show-all' : '')}>
+            {Array.from({ length: 5 }, (_, i) => (
+              <div key={i} className={(i < 2 ? 'top-slot' : 'low-slot') + (featured[i] ? ' filled' : '')}>
+                {featured[i] ? (
+                  <ItemCard item={featured[i]} featured open={() => open(featured[i])} />
+                ) : (
+                  <Available slot={i + 1} open={reserve} />
+                )}
+              </div>
+            ))}
+          </div>
+          <button className="mk-mobile-spots" onClick={() => setSpots(!spots)} aria-expanded={spots}>
+            {5 - featured.length} open spots, from $3/day <b>{spots ? 'Hide ↑' : 'Reserve →'}</b>
+          </button>
+        </>
+      )}
+    </section>
+  )
+}
+
+function MultiFilter({
+  label,
+  options,
+  value,
+  change,
+}: {
+  label: string
+  options: string[]
+  value: string
+  change: (v: string) => void
+}) {
+  const [expanded, setExpanded] = useState(false)
+  const container = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const selected = value ? value.split('|') : []
+  useEffect(() => {
+    if (!expanded) return
+    const close = (e: PointerEvent) => {
+      if (!container.current?.contains(e.target as Node)) setExpanded(false)
+    }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [expanded])
+  return (
+    <div
+      className="mk-field mk-multi"
+      ref={container}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && expanded) {
+          e.stopPropagation()
+          e.preventDefault()
+          setExpanded(false)
+          button.current?.focus()
+        }
+      }}
+    >
+      {label}
+      <button ref={button} aria-label={label} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {selected.length ? selected.join(', ') : 'All ' + (label === 'Mutation' ? 'mutations' : 'traits')} ▾
+      </button>
+      {expanded && (
+        <div className="mk-multi-menu" role="group" aria-label={'Select ' + label.toLowerCase()}>
+          <button onClick={() => change('')}>Clear</button>
+          {options.map((option) => (
+            <label key={option}>
+              <input
+                type="checkbox"
+                checked={selected.includes(option)}
+                onChange={() =>
+                  change(
+                    (selected.includes(option)
+                      ? selected.filter((s) => s !== option)
+                      : [...selected, option]
+                    ).join('|'),
+                  )
+                }
+              />
+              {option}
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Listings({ props, game, open }: { props: Props; game: Game; open: (item: Item) => void }) {
+  const { state, go, path } = props
+  const requested = new URLSearchParams(path.split('?')[1]).get('q') ?? ''
+  const [filters, setFilters] = useState<Filters>({ ...emptyFilters, q: requested, mode: 'priced' })
+  const [drawer, setDrawer] = useState(false)
+  const [view, setView] = useState('Normal')
+  const [page, setPage] = useState(1)
+  const discover = useRef<HTMLElement>(null)
+  const filterBtn = useRef<HTMLButtonElement>(null)
+  const change = (field: keyof Filters, value: string) => {
+    setPage(1)
+    setFilters((f) => ({ ...f, [field]: value }))
+  }
+  useEffect(() => {
+    if (path.startsWith('/market/')) {
+      setPage(1)
+      setFilters((f) => ({ ...f, q: requested }))
+      if (requested) discover.current?.scrollIntoView()
+    }
+  }, [requested, game, path.startsWith('/market/')])
+  const results = selectListings(state.items, game, filters)
+  const pages = Math.ceil(results.length / 32)
+  const current = Math.min(page, pages) || 1
+  const move = (n: number) => {
+    setPage(n)
+    discover.current?.scrollIntoView({ block: 'start' })
+  }
+  const clear = () => {
+    setPage(1)
+    setFilters({ ...emptyFilters, mode: 'priced' })
+  }
+  const fields = (
+    <>
+      <label className="mk-field">
+        Search
+        <input
+          aria-label="Search listings"
+          placeholder="Search listings…"
+          value={filters.q}
+          onChange={(e) => change('q', e.target.value)}
+        />
+      </label>
+      <Pick
+        label="Type"
+        value={filters.kind}
+        onChange={(v) => change('kind', v)}
+        options={[['', 'All Types'], ...listingKinds]}
+      />
+      <MultiFilter
+        label="Mutation"
+        value={filters.mutation}
+        change={(v) => change('mutation', v)}
+        options={catalogOptions[game].mutation}
+      />
+      <MultiFilter
+        label="Traits"
+        value={filters.trait}
+        change={(v) => change('trait', v)}
+        options={catalogOptions[game].traits}
+      />
+      <Pick
+        label="Date Posted"
+        value={filters.days}
+        onChange={(v) => change('days', v)}
+        options={[
+          ['', 'Any time'],
+          ['1', 'Last 24 hours'],
+          ['7', 'Last 7 days'],
+          ['30', 'Last 30 days'],
+        ]}
+      />
+      {(
+        [
+          ['min', 'Min Price'],
+          ['max', 'Max Price'],
+          ['income', 'Min Income'],
+        ] as const
+      ).map(([key, label]) => (
+        <label className="mk-field" key={key}>
+          {label}
+          <input
+            aria-label={label}
+            type={key === 'income' ? 'text' : 'number'}
+            min="0"
+            value={filters[key]}
+            placeholder={key === 'income' ? 'e.g. 5Qi' : key === 'max' ? 'No max' : '0'}
+            onChange={(e) => change(key, e.target.value)}
+          />
+        </label>
+      ))}
+      <Pick
+        label="Sort"
+        value={filters.sort}
+        onChange={(v) => change('sort', v)}
+        options={[
+          ['newest', 'Newest first'],
+          ['price-asc', 'Price: low to high'],
+          ['price-desc', 'Price: high to low'],
+          ['income', 'Highest income'],
+        ]}
+      />
+    </>
+  )
+  return (
+    <>
+      <h1 className="mk-slogan">THE HUNT STARTS HERE</h1>
+      <Featured game={game} items={state.items} go={go} open={open} role={state.role} />
+      <section className="mk-discover" ref={discover}>
+        <div className="mk-eyebrow">{games[game]}</div>
+        <h2>
+          Discover listings <small>({results.length})</small>
+        </h2>
+        <button ref={filterBtn} className="mk-mobile-filter" onClick={() => setDrawer(true)}>
+          ☰ &nbsp; Filters <b>⌄</b>
+        </button>
+        {!drawer && (
+          <div className="mk-filter-bar">
+            {fields}
+            <button onClick={clear}>Clear filters</button>
+          </div>
+        )}
+        {drawer && (
+          <Modal label="Listing filters" close={() => setDrawer(false)} kind="mk-filter-dialog">
+            <h2>Filters</h2>
+            {fields}
+            <div className="mk-row">
+              <button onClick={clear}>Clear filters</button>
+              <button className="mk-primary" onClick={() => setDrawer(false)}>
+                Show {results.length} listings
+              </button>
+            </div>
+          </Modal>
+        )}
+        <div className="mk-tools">
+          <div className="mk-mode-tabs">
+            {[
+              ['priced', 'For Sale'],
+              ['trusted', 'RF Trusted'],
+              ['trade', 'Trade Only'],
+              ['sold', 'Sold Comps'],
+            ].map(([id, title]) => (
+              <button
+                key={id}
+                className={active(
+                  id === 'trusted'
+                    ? !!filters.trusted
+                    : !filters.trusted && (id === filters.mode || (id === 'priced' && !filters.mode)),
+                )}
+                onClick={() => {
+                  if (id === 'sold') return go('/sold/' + game)
+                  setPage(1)
+                  setFilters((f) => ({
+                    ...f,
+                    mode: id === 'trusted' ? '' : id,
+                    trusted: id === 'trusted' ? 'yes' : '',
+                  }))
+                }}
+              >
+                {title}
+              </button>
+            ))}
+          </div>
+          <div className="mk-view">
+            {['Large', 'Normal', 'List'].map((v) => (
+              <button key={v} className={active(v === view)} onClick={() => setView(v)}>
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mk-create">
+          <div>
+            <b>Have something to sell?</b>
+            <small>List your Brainrots directly in this marketplace.</small>
+          </div>
+          <button
+            className="mk-primary"
+            onClick={() => go(state.role === 'guest' ? '/account' : '/dashboard/listings')}
+          >
+            ＋ Create a Listing
+          </button>
+        </div>
+        {results.length ? (
+          <div className={'mk-grid view-' + view.toLowerCase()}>
+            {results.slice((current - 1) * 32, current * 32).map((i) => (
+              <ItemCard key={i.id} item={i} open={() => open(i)} />
+            ))}
+          </div>
+        ) : (
+          <Empty action={<button onClick={clear}>Clear filters</button>}>No listings match your filters.</Empty>
+        )}
+        {pages > 1 && (
+          <nav className="mk-pages" aria-label="Listing pages">
+            <button disabled={current === 1} onClick={() => move(current - 1)}>
+              Previous
+            </button>
+            {Array.from({ length: pages }, (_, i) => (
+              <button
+                key={i}
+                aria-label={'Page ' + (i + 1)}
+                aria-current={i + 1 === current ? 'page' : undefined}
+                onClick={() => move(i + 1)}
+              >
+                {i + 1}
+              </button>
+            ))}
+            <button disabled={current === pages} onClick={() => move(current + 1)}>
+              Next
+            </button>
+          </nav>
+        )}
+      </section>
+    </>
+  )
+}
+
+function Detail({ props, item, close }: { props: Props; item: Item; close: () => void }) {
+  const { state, update, go } = props
+  const [photo, setPhoto] = useState(-1)
+  const [action, setAction] = useState('')
+  const [text, setText] = useState('')
+  const [price, setPrice] = useState('')
+  const [notice, setNotice] = useState('')
+  const own = state.role === item.owner
+  const sold = item.status === 'sold'
+  const saved = state.saved[state.role]?.includes(item.id)
+  const followed = state.following[state.role]?.includes(item.owner)
+  const wished = state.wishes[state.role]?.includes(wishKey(item.game, item.name))
+  function start(next: string) {
+    if (state.role === 'guest') return go('/account?next=' + encodeURIComponent(props.path))
+    setNotice('')
+    setText('')
+    setPrice('')
+    setAction(next)
+  }
+  function send(event: FormEvent) {
+    event.preventDefault()
+    const message =
+      action === 'Message'
+        ? text.trim()
+        : action === 'Make Offer'
+          ? 'Offer ' + money(Number(price)) + (text.trim() ? ' · ' + text.trim() : '')
+          : action + ' request for ' + item.name
+    if (!message || own || sold || state.role === 'guest') return
+    update((s) =>
+      s.role === state.role && s.items.some((i) => i.id === item.id && i.status === 'listed')
+        ? {
+            ...s,
+            messages: [
+              ...s.messages,
+              { id: crypto.randomUUID(), itemId: item.id, from: s.role, to: item.owner, text: message },
+            ],
+          }
+        : s,
+    )
+    setAction('')
+    setNotice('Sent to ' + item.owner + ' in the local inbox.')
+  }
+  return (
+    <Modal label={item.name} close={close} kind={'mk-detail tint-' + item.art}>
+      <div className="mk-detail-top">
+        <div>
+          <span className="mk-pill">{item.mutation}</span>
+          <h2>{item.name}</h2>
+        </div>
+        <div className="mk-round-actions">
+          <button
+            aria-label={saved ? 'Remove saved listing' : 'Save listing'}
+            aria-pressed={!!saved}
+            onClick={() => toggle(props, 'saved', item.id)}
+          >
+            {saved ? '♥' : '♡'}
+          </button>
+          <button
+            aria-label="Show local listing link"
+            onClick={() => setNotice(location.origin + '/listing/' + encodeURIComponent(item.id))}
+          >
+            ↗
+          </button>
+          <button aria-label="Close listing" onClick={close}>
+            ×
+          </button>
+        </div>
+      </div>
+      <p>{item.traits.join(' · ') || 'No traits'}</p>
+      <div className="mk-chips">
+        <b>LVL {item.level}</b>
+        <b>{income(item.income)}</b>
+      </div>
+      <div className="mk-detail-grid">
+        <div>
+          <div className={'mk-detail-art mk-art-bed art-' + item.art}>
+            {photo >= 0 && item.photos?.[photo] ? (
+              <img className="listing-photo" src={item.photos[photo]} alt={'Listing photo ' + (photo + 1)} />
+            ) : (
+              <Art art={item.art} mutation={item.mutation} />
+            )}
+          </div>
+          {!!item.photos?.length && (
+            <div className="photo-gallery">
+              <button aria-pressed={photo === -1} onClick={() => setPhoto(-1)}>
+                Catalog
+              </button>
+              {item.photos.map((src, i) => (
+                <button
+                  key={i}
+                  aria-label={'Show listing photo ' + (i + 1)}
+                  aria-pressed={photo === i}
+                  onClick={() => setPhoto(i)}
+                >
+                  <img src={src} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+          <small className="mk-detail-caption">
+            {games[item.game]} · {item.mutation}
+          </small>
+        </div>
+        <div className="mk-detail-info">
+          <span className="mk-eyebrow">
+            {games[item.game]} ·{' '}
+            {sold ? 'Sold' : item.mode === 'sale' ? 'Buy Now' : item.mode === 'trade' ? 'Trade Only' : 'Auction'}
+          </span>
+          <strong className="mk-price">{item.mode === 'trade' ? 'Trade only' : money(item.price)}</strong>
+          <small>DESCRIPTION</small>
+          <p>
+            {item.mutation} {item.name} · Level {item.level}
+          </p>
+          {own ? (
+            <button onClick={() => go('/dashboard/listings')}>My Listings</button>
+          ) : (
+            !sold && (
+              <>
+                <div className="mk-buy-row">
+                  {[
+                    item.mode === 'auction' ? 'Place Bid' : item.mode === 'trade' ? 'Trade Request' : 'Buy Now',
+                    'Make Offer',
+                    'Message',
+                  ].map((label, i) => (
+                    <button key={label} onClick={() => start(label)}>
+                      <b aria-hidden="true">{['▢', '◇', '☏'][i]}</b>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <button className="mk-middle" onClick={() => start('Middleman')}>
+                  ♢ &nbsp; Request Middleman Now
+                </button>
+              </>
+            )
+          )}
+          <button onClick={() => setAction('card')}>Discord Listing Card</button>
+          {action === 'card' && (
+            <div className="mk-share">
+              <b>{item.name}</b>
+              <small>
+                {games[item.game]} · {item.mutation} · {money(item.price)}
+              </small>
+              <a href={artUrl(item.art)} download={item.name + (item.art === 99 ? '.svg' : '.png')}>
+                Save item illustration
+              </a>
+            </div>
+          )}
+          {action && action !== 'card' && (
+            <form className="mk-compose" onSubmit={send}>
+              <strong>{action}</strong>
+              {action === 'Make Offer' && (
+                <label>
+                  Offer amount
+                  <input
+                    required
+                    type="number"
+                    min=".01"
+                    step=".01"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                  />
+                </label>
+              )}
+              {action === 'Make Offer' || action === 'Message' ? (
+                <label>
+                  Message to {item.owner}
+                  <textarea
+                    autoFocus
+                    required={action === 'Message'}
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    maxLength={1500}
+                  />
+                </label>
+              ) : (
+                <p>Send a local request to {item.owner}.</p>
+              )}
+              <div className="mk-row">
+                <button type="button" onClick={() => setAction('')}>
+                  Cancel
+                </button>
+                <button className="mk-primary" disabled={action === 'Message' && !text.trim()}>
+                  {action === 'Message' ? 'Send message' : 'Send request'}
+                </button>
+              </div>
+            </form>
+          )}
+          {notice && (
+            <p role="status" className="mk-notice">
+              {notice}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="mk-sold-by">
+        <div>
+          <small>SOLD BY</small>
+          <strong>{item.owner}</strong>
+        </div>
+        <button onClick={() => toggle(props, 'following', item.owner)}>
+          {followed ? 'Unfollow seller' : 'Follow seller'}
+        </button>
+        <button onClick={() => toggle(props, 'wishes', wishKey(item.game, item.name))}>
+          {wished ? 'Remove from wishlist' : 'Add to wishlist'}
+        </button>
+      </div>
+    </Modal>
+  )
+}
+
+function Wishlist({ props, open }: { props: Props; open: (i: Item) => void }) {
+  const { state, go, path } = props
+  const [game, setGame] = useState<Game>('stb')
+  const [query, setQuery] = useState('')
+  const [result, setResult] = useState('')
+  const tab = path.split('/')[2] || 'saved'
+  if (state.role === 'guest')
+    return (
+      <Empty
+        action={
+          <button className="mk-primary" onClick={() => go('/account')}>
+            Choose demo account
+          </button>
+        }
+      >
+        Sign in to see your wishlist.
+      </Empty>
+    )
+  const wishes = state.wishes[state.role] ?? []
+  const following = state.following[state.role] ?? []
+  const items = state.items.filter((i) => i.status === 'listed')
+  const saved = state.saved[state.role] ?? []
+  const selected = items.filter((i) =>
+    tab === 'saved' ? saved.includes(i.id) : wishes.includes(wishKey(i.game, i.name)),
+  )
+  const choices = Array.from(new Set(items.filter((i) => i.game === game).map((i) => i.name)))
+  return (
+    <section className="mk-wishlist">
+      <h1>Wishlist</h1>
+      <div className="mk-wish-tabs">
+        {[
+          ['saved', 'Saved Listings'],
+          ['my-wishlist', 'My Wishlist'],
+          ['matches', 'Matches'],
+          ['following', 'Following'],
+        ].map(([k, l]) => (
+          <button key={k} aria-pressed={k === tab} className={active(k === tab)} onClick={() => go('/wishlist/' + k)}>
+            {k === 'saved' || k === 'my-wishlist' ? <>
+              <span className="wish-long">{l}</span><span className="wish-short">{k === 'saved' ? 'Saved' : 'Wishlist'}</span>
+            </> : l}
+          </button>
+        ))}
+      </div>
+      {tab === 'my-wishlist' ? (
+        <>
+          <form
+            className="mk-wish-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!query.trim()) return
+              const key = wishKey(game, query)
+              if (wishes.includes(key)) {
+                setResult('Already on your wishlist.')
+                return
+              }
+              toggle(props, 'wishes', key)
+              setResult('Added to My Wishlist.')
+              setQuery('')
+            }}
+          >
+            <Pick
+              label="Game"
+              value={game}
+              onChange={(v) => setGame(v as Game)}
+              options={[
+                ['stb', games.stb],
+                ['go-up', games['go-up']],
+              ]}
+            />
+            <label className="mk-field">
+              Brainrot name
+              <input
+                required
+                maxLength={120}
+                list="mk-wish-items"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <datalist id="mk-wish-items">
+                {choices.map((n) => (
+                  <option key={n} value={n} />
+                ))}
+              </datalist>
+            </label>
+            <button className="mk-primary">Add to wishlist</button>
+            {result && <span role="status">{result}</span>}
+          </form>
+          {wishes.length ? (
+            wishes.map((w) => {
+              const split = w.indexOf('|')
+              const name = w.slice(split + 1)
+              return (
+                <div className="mk-wish-row" key={w}>
+                  <span>
+                    <strong>{items.find((i) => wishKey(i.game, i.name) === w)?.name ?? name}</strong>
+                    <small>{games[w.slice(0, split) as Game]}</small>
+                  </span>
+                  <button onClick={() => toggle(props, 'wishes', w)}>Remove</button>
+                </div>
+              )
+            })
+          ) : (
+            <Empty>Your wishlist is empty.</Empty>
+          )}
+        </>
+      ) : tab === 'following' ? (
+        following.length ? (
+          following.map((owner) => (
+            <div className="mk-wish-row" key={owner}>
+              <strong>{owner}</strong>
+              <button onClick={() => toggle(props, 'following', owner)}>Unfollow</button>
+            </div>
+          ))
+        ) : (
+          <Empty>No followed sellers yet.</Empty>
+        )
+      ) : selected.length ? (
+        <div className="mk-grid">
+          {selected.map((i) => (
+            <ItemCard key={i.id} item={i} open={() => open(i)} />
+          ))}
+        </div>
+      ) : (
+        <Empty
+          action={
+            <button onClick={() => go(tab === 'matches' ? '/wishlist/my-wishlist' : '/market/stb')}>
+              {tab === 'matches' ? 'Edit wishlist' : 'Browse listings'}
+            </button>
+          }
+        >
+          {tab === 'matches' ? 'No wishlist matches yet.' : 'No saved listings yet.'}
+        </Empty>
+      )}
+    </section>
+  )
+}
+
+export default function Market(props: Props) {
+  const { path, state, go } = props
+  const isDetail = path.startsWith('/listing/')
+  const id = path.split('/')[2]?.split('?')[0]
+  const item = isDetail ? state.items.find((i) => i.id === id && i.status !== 'inventory') : undefined
+  const origin = useRef('')
+  const contentPath = isDetail ? origin.current || '/market/' + (item?.game ?? 'stb') : path
+  const game = contentPath.split('?')[0].endsWith('/go-up') ? 'go-up' : 'stb'
+  const open = (i: Item) => {
+    origin.current = path
+    go('/listing/' + i.id)
+  }
+  const close = () => {
+    if (origin.current) history.back()
+    else go('/market/' + (item?.game ?? game))
+  }
+  return (
+    <main className={'mk mk-' + game}>
+      {contentPath.startsWith('/wishlist') ? (
+        <Wishlist props={{ ...props, path: contentPath }} open={open} />
+      ) : contentPath.startsWith('/sold/') ? (
+        <Comps key={'sold-' + game} props={props} game={game} open={open} />
+      ) : (
+        <Listings key={game} props={{ ...props, path: contentPath }} game={game} open={open} />
+      )}
+      {isDetail &&
+        (item ? (
+          <Detail key={item.id} props={props} item={item} close={close} />
+        ) : (
+          <Modal label="Listing unavailable" close={close}>
+            <Empty action={<button onClick={close}>Back to listings</button>}>Listing unavailable.</Empty>
+          </Modal>
+        ))}
+    </main>
+  )
+}
