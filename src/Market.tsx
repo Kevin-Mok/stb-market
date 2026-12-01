@@ -1,3 +1,4 @@
+import { listingReaction, toggleReaction, type Reaction } from './listingReactions'
 import { sellerPath } from './memberDirectory'
 import { ListingViews } from './ListingViews'
 import { ProfileAvatar } from './ProfileAvatar'
@@ -39,17 +40,20 @@ function Available({ slot, open }: { slot: number; open: () => void }) {
 
 function Featured({
   game,
-  items,
+  props,
   open,
-  go,
-  role,
 }: {
   game: Game
-  items: Item[]
+  props: Props
   open: (item: Item) => void
-  go: Props['go']
-  role: string
 }) {
+  const { state, go, update, path } = props
+  const { role, items } = state
+  const [gate, setGate] = useState(false)
+  function react(id: string, kind: Reaction) {
+    if (role === 'guest') setGate(true)
+    else update(current => current.role === role ? toggleReaction(current, id, kind) : current)
+  }
   const [expanded, setExpanded] = useState(true)
   const [spots, setSpots] = useState(false)
   const create = () => go(role === 'guest' ? '/account' : '/dashboard/listings')
@@ -81,7 +85,9 @@ function Featured({
             {Array.from({ length: 5 }, (_, i) => (
               <div key={i} className={(i < 2 ? 'top-slot' : 'low-slot') + (featured[i] ? ' filled' : '')}>
                 {featured[i] ? (
-                  <ItemCard item={featured[i]} featured open={() => open(featured[i])} />
+                  <ItemCard item={featured[i]} featured open={() => open(featured[i])}>
+                    <ReactionButtons item={featured[i]} role={role} votes={state.reactions} react={react} />
+                  </ItemCard>
                 ) : (
                   <Available slot={i + 1} open={reserve} />
                 )}
@@ -93,8 +99,34 @@ function Featured({
           </button>
         </>
       )}
+      {gate && (
+        <Modal label="Sign in to continue" kind="mk-reaction-gate" close={() => setGate(false)}>
+          <h2>Sign in to continue</h2>
+          <p>Sign in with Discord to react. Here you can choose a local demo account.</p>
+          <button className="mk-primary" onClick={() => go('/account?next=' + encodeURIComponent(path))}>Choose demo account</button>
+          <button onClick={() => setGate(false)}>Keep browsing</button>
+        </Modal>
+      )}
     </section>
   )
+}
+
+function ReactionButtons({ item, role, votes, react }: {
+  item: Item
+  role: Props['state']['role']
+  votes: Props['state']['reactions']
+  react: (id: string, kind: Reaction) => void
+}) {
+  const counts = listingReaction(votes, item.id, role)
+  return <div className="mk-reactions" role="group" aria-label={'Reactions to ' + item.name}>
+    {(['fire', 'skull'] as const).map(kind => {
+      const label = kind === 'fire' ? 'Fire' : 'Skull'
+      return <button key={kind} type="button" aria-label={label + ' ' + counts[kind]} aria-pressed={counts.selected === kind}
+        disabled={role === item.owner} title={role === item.owner ? 'Reactions on your listing' : label} onClick={() => react(item.id, kind)}>
+        <span aria-hidden="true">{kind === 'fire' ? '🔥' : '💀'}</span>{counts[kind] > 0 && <span aria-hidden="true">{counts[kind]}</span>}
+      </button>
+    })}
+  </div>
 }
 
 function MultiFilter({
@@ -293,7 +325,7 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
   return (
     <>
       <h1 className="mk-slogan">THE HUNT STARTS HERE</h1>
-      <Featured game={game} items={state.items} go={go} open={open} role={state.role} />
+      <Featured game={game} props={props} open={open} />
       <section className="mk-discover" ref={discover}>
         <div className="mk-eyebrow">{games[game]} · Fictional demo market</div>
         <h2 ref={discoverHeading} tabIndex={-1}>

@@ -1,3 +1,4 @@
+import { reactionStandings } from './listingReactions'
 import { ProfileAvatar } from './ProfileAvatar'
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import { activeListings, publicRoster, rankMembers, sellerPath, type ProfileEdit } from './memberDirectory'
@@ -138,21 +139,41 @@ function SellerProfile({ props, id }: { props: PageProps; id: string }) {
     </section>
   </Panel>
 }
+function ReactionRanking({state, roster}: {state: PageProps['state']; roster: ReturnType<typeof publicRoster>}) {
+  const [order, setOrder] = useState('🔥 Most flames'), [period, setPeriod] = useState('This week')
+  const rows = useMemo(() => reactionStandings(roster, state, order === '🔥 Most flames' ? 'fire' : 'skull', period === 'This week'),
+    [roster, state, order, period])
+  return <>
+    <div className="pub-rank-filters">
+      <Tabs label="Rank reactions by" choices={['🔥 Most flames', '💀 Most skulls']} value={order} choose={setOrder}/>
+      <Tabs label="Reaction period" choices={['This week','All time']} value={period} choose={setPeriod}/>
+    </div>
+    <PagedRows key={order+period} rows={rows} label="ranked members">{(visible,start) => <div className="pub-ranked">
+      {visible.map((member,i) => <div key={member.id} className="pub-rank-row">
+        <b>#{start+i+1}</b><ProfileAvatar name={member.id}/><strong>{member.name}</strong>
+        <small>{member.listings} {member.listings === 1 ? 'listing' : 'listings'}</small>
+        <b><span aria-label={'Fire ' + member.fire}>🔥 {member.fire}</span> <span aria-label={'Skull ' + member.skull}>💀 {member.skull}</span></b>
+      </div>)}
+      {!rows.length && <p className="pub-empty">No reactions in this ranking yet.</p>}
+    </div>}</PagedRows>
+  </>
+}
 const rankMoney = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:0, maximumFractionDigits:2})
 function Leaderboard({props}:{props:PageProps}) {
   const defaults = new URLSearchParams(props.path.split('?')[1])
   const [tab,setTab] = useState(defaults.get('tab') === 'founders' ? 'Founders' : defaults.get('tab') === 'boosters' ? 'Boosters' : 'Traders')
   const [span,setSpan] = useState('This week'), [by,setBy] = useState('Money traded')
   const roster = usePublicRoster()
-  const rank = useMemo(() => rankMembers(roster, props.state.sales, tab, span, by), [roster, props.state.sales, tab, span, by])
+  const reactionTab = tab === '🔥 Flames & Skulls'
+  const rank = useMemo(() => reactionTab ? [] : rankMembers(roster, props.state.sales, tab, span, by), [roster, props.state.sales, tab, span, by, reactionTab])
   const metric = tab === 'Traders' ? by : tab === 'Founders' ? 'Founder seat' : tab === 'Boosters' ? 'Boosts' : tab
-  return <Panel props={props} title="Leaderboard" variant="ranks" lead={tab === 'Traders' ? 'Fictional traders ranked by completed sales in this demo.' : 'Sample standings from the fictional trading community.'}>
+  return <Panel props={props} title="Leaderboard" variant="ranks" lead={tab === 'Traders' ? 'Fictional traders ranked by completed sales in this demo.' : reactionTab ? 'Reactions received on fictional sellers’ listings. This week starts Monday at 00:00 UTC.' : 'Sample standings from the fictional trading community.'}>
     <Tabs label="Leaderboard category" choices={['Traders','Invites','🔥 Flames & Skulls','Founders','Boosters']} value={tab} choose={setTab}/>
     {tab === 'Traders' && <div className="pub-rank-filters"><Tabs label="Period" choices={['This week','All time']} value={span} choose={setSpan}/><Tabs label="Ranking" choices={['Money traded','Number of trades']} value={by} choose={setBy}/></div>}
-    <PagedRows key={tab+span+by} rows={rank} label="ranked members">{(visible, start) => <div className="pub-ranked">
+    {reactionTab ? <ReactionRanking state={props.state} roster={roster}/> : <PagedRows key={tab+span+by} rows={rank} label="ranked members">{(visible, start) => <div className="pub-ranked">
       <div className="pub-ranking-label"><span>Rank / Member</span><span>{metric}</span></div>{visible.map((m,i) => <div className="pub-rank-row" key={m.id}><b>#{formatNumber.format(start+i+1)}</b><ProfileAvatar name={m.id}/><strong>{m.name}</strong><b>{tab === 'Traders' && by === 'Money traded' ? rankMoney.format(m.total) : formatNumber.format(m.total)}</b></div>)}
       {!rank.length && <p className="pub-empty">No qualifying activity for this ranking.</p>}
-    </div>}</PagedRows>
+    </div>}</PagedRows>}
   </Panel>
 }
 const shopTabs=[['Memberships','Silver & Gold seller plans','memberships'],['Support RotFinders','RotBooster & RotFounder','supporters'],['Listing Upgrades','Bumps, extensions & extra slots','upgrades'],['Featured Spots','Pin a listing to the top','featured']]

@@ -1,3 +1,4 @@
+import { restoreReactions, type Vote } from './listingReactions.ts'
 import { catalogOptions, listingKinds } from './catalogOptions.ts'
 import { catalogArtUrl, hasCatalogArt } from './catalogArt.ts'
 import { createDemoFixtures } from './demoFixtures.ts'
@@ -35,6 +36,7 @@ type Sale = {
   verified?: boolean
 }
 export type State = {
+  reactions?: Vote[]
   fixtureEpoch?: number
   role: Role
   items: Item[]
@@ -367,6 +369,7 @@ export function decode(raw: string, useCatalogArt = hasCatalogArt): State | null
         !strings(s.removedItems) || !strings(s.removedSales))) return null
     const { fixtureFormat, removedItems, removedSales, ...stored } = s
     const state = stored as State
+    if (stored.reactions !== undefined) state.reactions = restoreReactions(stored.reactions)
     if (useCatalogArt) restoreFixtureArtwork(state)
     if (fixtureFormat === 1)
       return withGeneratedFixtures(state, state.fixtureEpoch!, removedItems as string[], removedSales as string[])

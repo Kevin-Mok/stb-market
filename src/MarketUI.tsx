@@ -78,7 +78,7 @@ export function Modal({
   )
 }
 
-export function ItemCard({ item, open, featured = false }: { item: Item; open: () => void; featured?: boolean }) {
+export function ItemCard({ item, open, featured = false, children }: { item: Item; open: () => void; featured?: boolean; children?: ReactNode }) {
   return (
     <article className={'mk-item ' + (featured ? 'mk-feature-card' : '')}>
       <button className="mk-card-link" onClick={open} aria-label={'View ' + item.name}>
@@ -95,6 +95,7 @@ export function ItemCard({ item, open, featured = false }: { item: Item; open: (
           <strong>{item.mode === 'trade' ? 'Trade only' : money(item.price)}</strong>
         </div>
       </button>
+      {children}
       <div className="mk-card-foot">
         <span><a className="mk-seller-link profile-identity" href={sellerPath(item.owner)} aria-label={'View ' + item.owner + '’s profile'}>
           <ProfileAvatar name={item.owner} size={24} />{item.owner}

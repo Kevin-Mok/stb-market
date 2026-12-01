@@ -29,11 +29,11 @@ export function activeListings(items: Item[]) {
 }
 
 const awards = [
-  { id: 'seller', invites: 7, flames: 12, seat: 1, boosts: 1 },
-  { id: 'buyer', invites: 4, flames: 8, seat: 2, boosts: 2 },
-  { id: 'Orbit', invites: 2, flames: 5, seat: 3, boosts: 3 },
-  { id: 'Nova', invites: 1, flames: 3, seat: 4, boosts: 4 },
-  { id: 'Frost', invites: 0, flames: 1, seat: 5, boosts: 5 },
+  { id: 'seller', invites: 7, seat: 1, boosts: 1 },
+  { id: 'buyer', invites: 4, seat: 2, boosts: 2 },
+  { id: 'Orbit', invites: 2, seat: 3, boosts: 3 },
+  { id: 'Nova', invites: 1, seat: 4, boosts: 4 },
+  { id: 'Frost', invites: 0, seat: 5, boosts: 5 },
 ]
 
 export function rankMembers(members: Member[], sales: State['sales'], tab: string, span: string, by: string, now = Date.now()) {
@@ -48,7 +48,7 @@ export function rankMembers(members: Member[], sales: State['sales'], tab: strin
       totals.set(sale.owner, (totals.get(sale.owner) ?? 0) + (by === 'Money traded' ? sale.price : 1))
     }
   } else {
-    const field = tab === 'Invites' ? 'invites' : tab === '🔥 Flames & Skulls' ? 'flames' : tab === 'Founders' ? 'seat' : 'boosts'
+    const field = tab === 'Invites' ? 'invites' : tab === 'Founders' ? 'seat' : 'boosts'
     for (const award of awards) totals.set(award.id, award[field])
   }
   const rows = members.flatMap(member => {
