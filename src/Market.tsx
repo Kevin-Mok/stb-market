@@ -183,6 +183,7 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
   const [view, setView] = useState('Normal')
   const [page, setPage] = useState(1)
   const discover = useRef<HTMLElement>(null)
+  const discoverHeading = useRef<HTMLHeadingElement>(null)
   const filterBtn = useRef<HTMLButtonElement>(null)
   const change = (field: keyof Filters, value: string) => {
     setPage(1)
@@ -196,6 +197,7 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
     }
   }, [requested, game, path.startsWith('/market/')])
   const results = selectListings(state.items, game, filters)
+  const saleMode = !filters.trusted && filters.mode !== 'trade'
   const pages = Math.ceil(results.length / 32)
   const current = Math.min(page, pages) || 1
   const move = (n: number) => {
@@ -206,6 +208,26 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
     setPage(1)
     setFilters({ ...emptyFilters, mode: 'priced' })
   }
+  const scalarFilters = [
+    ['q', 'Search', filters.q.trim()],
+    ['kind', 'Type', filters.kind],
+    ['days', 'Date posted', filters.days && `Last ${filters.days === '1' ? '24 hours' : filters.days + ' days'}`],
+    ['min', 'Min price', filters.min && money(Number(filters.min))],
+    ['max', 'Max price', filters.max && money(Number(filters.max))],
+    ['income', 'Min Income', filters.income],
+  ] as const
+  const appliedFilters = [
+    ...scalarFilters.filter(([, , value]) => value).map(([field, label, value]) => ({ field, label, value, next: '' })),
+    ...(['mutation', 'trait'] as const).flatMap((field) => {
+      const selected = filters[field].split('|').filter(Boolean)
+      return selected.map((value) => ({
+        field,
+        label: field === 'mutation' ? 'Mutation' : 'Trait',
+        value,
+        next: selected.filter((entry) => entry !== value).join('|'),
+      }))
+    }),
+  ]
   const fields = (
     <>
       <label className="mk-field">
@@ -284,11 +306,11 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
       <Featured game={game} items={state.items} go={go} open={open} role={state.role} />
       <section className="mk-discover" ref={discover}>
         <div className="mk-eyebrow">{games[game]}</div>
-        <h2>
+        <h2 ref={discoverHeading} tabIndex={-1}>
           Discover listings <small>({results.length})</small>
         </h2>
         <button ref={filterBtn} className="mk-mobile-filter" onClick={() => setDrawer(true)}>
-          ☰ &nbsp; Filters <b>⌄</b>
+          ☰ &nbsp; Filters{appliedFilters.length > 0 && ` (${appliedFilters.length})`} <b aria-hidden="true">⌄</b>
         </button>
         {!drawer && (
           <div className="mk-filter-bar">
@@ -308,6 +330,25 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
             </div>
           </Modal>
         )}
+        {appliedFilters.length > 0 && (
+          <ul className="mk-applied" role="list" aria-label="Applied filters">
+            {appliedFilters.map(({ field, label, value, next }) => (
+              <li key={field + ':' + value}>
+                <button
+                  type="button"
+                  aria-label={`Remove ${label}: ${value}`}
+                  onClick={() => {
+                    change(field, next)
+                    discoverHeading.current?.focus({ preventScroll: true })
+                  }}
+                >
+                  <span>{label}: <strong>{value}</strong></span>
+                  <span aria-hidden="true">×</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="mk-tools">
           <div className="mk-mode-tabs">
             {[
@@ -315,27 +356,27 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
               ['trusted', 'RF Trusted'],
               ['trade', 'Trade Only'],
               ['sold', 'Sold Comps'],
-            ].map(([id, title]) => (
-              <button
-                key={id}
-                className={active(
-                  id === 'trusted'
-                    ? !!filters.trusted
-                    : !filters.trusted && (id === filters.mode || (id === 'priced' && !filters.mode)),
-                )}
-                onClick={() => {
-                  if (id === 'sold') return go('/sold/' + game)
-                  setPage(1)
-                  setFilters((f) => ({
-                    ...f,
-                    mode: id === 'trusted' ? '' : id,
-                    trusted: id === 'trusted' ? 'yes' : '',
-                  }))
-                }}
-              >
-                {title}
-              </button>
-            ))}
+            ].map(([id, title]) => {
+              const selected = id === 'priced' ? saleMode : id === 'trusted' ? !!filters.trusted : id === filters.mode
+              return (
+                <button
+                  key={id}
+                  className={active(selected)}
+                  aria-pressed={id === 'sold' ? undefined : selected}
+                  onClick={() => {
+                    if (id === 'sold') return go('/sold/' + game)
+                    setPage(1)
+                    setFilters((f) => ({
+                      ...f,
+                      mode: id === 'trusted' ? '' : id,
+                      trusted: id === 'trusted' ? 'yes' : '',
+                    }))
+                  }}
+                >
+                  {title}
+                </button>
+              )
+            })}
           </div>
           <div className="mk-view">
             {['Large', 'Normal', 'List'].map((v) => (
@@ -345,6 +386,23 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
             ))}
           </div>
         </div>
+        {saleMode && (
+          <div className="mk-purchase-format" role="group" aria-label="Purchase format">
+            {([
+              ['priced', 'All formats'],
+              ['sale', 'Buy Now'],
+              ['auction', 'Auctions'],
+            ] as const).map(([mode, label]) => (
+              <button
+                key={mode}
+                aria-pressed={filters.mode === mode}
+                onClick={() => change('mode', mode)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="mk-create">
           <div>
             <b>Have something to sell?</b>

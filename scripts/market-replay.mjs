@@ -49,6 +49,15 @@ try {
         await pages.getByRole('button',{name:'Page 2',exact:true}).click()
         assert.equal(await grid.locator('article').count(),15)
         await p.getByRole('button',{name:'For Sale',exact:true}).click()
+        const formats=p.getByRole('group',{name:'Purchase format'})
+        await formats.getByRole('button',{name:'Auctions',exact:true}).click()
+        assert.ok((await grid.locator('.mk-card-foot small').allTextContents()).every(label=>label==='Auction'))
+        await grid.locator('article').first().waitFor()
+        await formats.getByRole('button',{name:'Buy Now',exact:true}).click()
+        assert.ok((await grid.locator('.mk-card-foot small').allTextContents()).every(label=>label==='Buy now'))
+        await grid.locator('article').first().waitFor()
+        await formats.getByRole('button',{name:'All formats',exact:true}).click()
+        checks+=3
         checks+=13
       }else{
         assert.equal(await grid.locator('article').count(),15)
@@ -73,6 +82,12 @@ try {
       const incomes=await grid.locator('.mk-card-stats b:nth-child(2)').allTextContents()
       assert.ok(badges.length>0&&badges.every(m=>m===expectedMutation))
       assert.ok(incomes.every(s=>s.endsWith('Qi/s')&&Number.parseFloat(s)>=5))
+      const applied=p.getByRole('list',{name:'Applied filters'})
+      await applied.getByRole('button',{name:'Remove Min Income: 5Qi',exact:true}).click()
+      assert.equal(await applied.getByRole('button',{name:'Remove Min Income: 5Qi',exact:true}).count(),0)
+      assert.ok(await applied.getByRole('button',{name:'Remove Search: '+expectedMutation,exact:true}).isVisible())
+      assert.ok(await p.getByRole('heading',{name:/Discover listings/}).evaluate(e=>e===document.activeElement))
+      checks+=3
       if(mobile)await filtersButton.click()
       await fields.getByLabel('Min Income',{exact:true}).fill('5Qix')
       if(mobile)await fields.getByRole('button',{name:/Show .* listings/}).click()

@@ -445,6 +445,38 @@
   grid-column: 1/-1;
   justify-self: end;
 }
+.mk-applied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.mk-applied li {
+  min-width: 0;
+  max-width: 100%;
+}
+.mk .mk-applied button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--m-panel), var(--m-accent) 8%);
+  border-color: color-mix(in srgb, var(--m-line), var(--m-accent) 36%);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: start;
+}
+.mk-applied button span:first-child {
+  overflow-wrap: anywhere;
+}
+.mk-applied button span[aria-hidden] {
+  font-size: 18px;
+}
 .mk-tools {
   justify-content: space-between;
   gap: 16px;
@@ -459,6 +491,22 @@
   color: white;
   background: #0c753f;
   border-color: #177c4a;
+}
+.mk-purchase-format {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.mk .mk-purchase-format button {
+  min-height: 44px;
+  background: transparent;
+  color: var(--m-text);
+  font-size: 13px;
+}
+.mk .mk-purchase-format button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--m-accent), var(--m-text) 25%);
+  background: color-mix(in srgb, var(--m-panel), var(--m-accent) 14%);
 }
 .mk .is-active {
   background: #3d4758;
