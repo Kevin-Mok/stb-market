@@ -25,7 +25,7 @@ Open a listing and choose **Discord Listing Card**. **Single post** exports a 10
 
 Marketplace cards, fictional trader portraits, the inventory picker, and image downloads use 1080 × 1080 WebPs in `public/art/hd/`. The original catalog contains 494 files. Nine additional Day 1 prize images bring the HD library to 503. The files preserve square framing and transparency. Known mutations have dedicated renders. Other mutations use the character’s base image, and Mundialo Campiono uses its Football render.
 
-Open a listing and select its illustration to see the full-size file in a new tab. Keyboard users can tab to the artwork and press Enter.
+Listings with uploaded photos open on their first photo. Select a thumbnail or use the arrows to browse, then tap the photo or press Enter to enlarge it. In the viewer, Left and Right move between photos and Escape returns to the listing. Choose **Catalog** to view the character illustration and open its full-size file in a new tab.
 
 The HD files ship with the app. Restoration starts from the original catalog renditions. When a source contains repeated blocks of identical or nearly identical pixels, the generator first recovers the underlying pixel grid. Real-ESRGAN reconstructs contours and interior edges. Ghosts, glows and other substantially translucent illustrations keep their original opacity. The final blend retains the source colors and shading. Thin lines and facial details in the smallest sources are approximate. Game artwork belongs to its respective owners. The original cache and source receipt stay outside Git. [RotFinders terms](https://www.rotfinders.com/terms/)
 

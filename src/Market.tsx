@@ -5,12 +5,13 @@ import { ProfileAvatar } from './ProfileAvatar'
 import { catalogOptions, listingKinds } from './catalogOptions'
 import { Fragment, useEffect, useRef, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
 import type { Game, Item, PageProps } from './store'
-import { Art, artUrl } from './art'
+import { artUrl } from './art'
 import { emptyFilters, selectListings, type Filters } from './marketFilters'
 import {games,money,active,Empty,Modal,Pick,ItemCard,toggle} from './MarketUI'
 import Comps from './SoldComps'
 import './market.css'
 
+import { ListingGallery } from './ListingGallery'
 import { ListingCardDialog } from './ListingCardDialog'
 import { formatIncome as income } from './income'
 const wishKey = (game: Game, name: string) => game + '|' + name.trim().toLowerCase()
@@ -470,7 +471,6 @@ function Listings({ props, game, open }: { props: Props; game: Game; open: (item
 
 function Detail({ props, item, close }: { props: Props; item: Item; close: () => void }) {
   const { state, update, go } = props
-  const [photo, setPhoto] = useState(-1)
   const [illustration, setIllustration] = useState(() => artUrl(item))
   const [action, setAction] = useState('')
   const [text, setText] = useState('')
@@ -561,33 +561,7 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
       </div>
       <div className="mk-detail-grid">
         <div>
-          <div className={'mk-detail-art mk-art-bed art-' + item.art}>
-            {photo >= 0 && item.photos?.[photo] ? (
-              <img className="listing-photo" src={item.photos[photo]} alt={'Listing photo ' + (photo + 1)} />
-            ) : (
-              <a className="mk-full-art" href={illustration} target="_blank" rel="noopener noreferrer"
-                aria-label={'Open full-size artwork for ' + item.name + ' in a new tab'} title="Open full-size artwork">
-                <Art art={item} onLoadSource={setIllustration} />
-              </a>
-            )}
-          </div>
-          {!!item.photos?.length && (
-            <div className="photo-gallery">
-              <button aria-pressed={photo === -1} onClick={() => setPhoto(-1)}>
-                Catalog
-              </button>
-              {item.photos.map((src, i) => (
-                <button
-                  key={i}
-                  aria-label={'Show listing photo ' + (i + 1)}
-                  aria-pressed={photo === i}
-                  onClick={() => setPhoto(i)}
-                >
-                  <img src={src} alt="" />
-                </button>
-              ))}
-            </div>
-          )}
+          <ListingGallery item={item} illustration={illustration} onArtLoad={setIllustration} />
           <ListingViews key={item.id} id={item.id} />
           <small className="mk-detail-caption">
             {games[item.game]} · {item.mutation}

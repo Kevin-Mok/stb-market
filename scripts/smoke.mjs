@@ -108,8 +108,26 @@ try {
     )
     await listing.click()
     const dialog = page.getByRole('dialog')
+    const firstPhoto = dialog.getByRole('button', { name: 'Enlarge listing photo 1' })
+    await firstPhoto.waitFor()
+    assert.equal(await dialog.locator('.listing-photo-count').innerText(), '1 / 2')
+    await dialog.getByRole('button', { name: 'Previous photo' }).click()
+    assert.equal(await dialog.locator('.listing-photo-count').innerText(), '2 / 2')
+    const secondPhoto = dialog.getByRole('button', { name: 'Enlarge listing photo 2' })
+    if (width === 390) await secondPhoto.tap()
+    else await secondPhoto.press('Enter')
+    const viewer = page.getByRole('dialog', { name: 'Listing photo viewer' })
+    await viewer.getByRole('img', { name: 'Listing photo 2 of 2' }).waitFor()
+    await page.keyboard.press('ArrowRight')
+    await viewer.getByRole('img', { name: 'Listing photo 1 of 2' }).waitFor()
+    await page.keyboard.press('ArrowLeft')
+    await viewer.getByRole('img', { name: 'Listing photo 2 of 2' }).waitFor()
+    await page.keyboard.press('Escape')
+    assert.equal(await viewer.count(), 0)
+    assert.ok(await secondPhoto.evaluate(el => el === document.activeElement))
+    await dialog.getByRole('button', { name: 'Catalog', exact: true }).click()
     assert.deepEqual(
-      await dialog.locator('.mk-detail-art img').evaluate((img) => [img.getAttribute('src'), img.style.filter]),
+      await dialog.locator('.mk-full-art img').evaluate((img) => [img.getAttribute('src'), img.style.filter]),
       art,
     )
     await dialog.getByRole('button', { name: 'Discord Listing Card' }).click()

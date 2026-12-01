@@ -63,6 +63,7 @@ export function Modal({
       aria-label={label}
       className={'mk-modal ' + kind}
       onCancel={(e) => {
+        e.stopPropagation()
         e.preventDefault()
         close()
       }}
