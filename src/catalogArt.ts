@@ -1,10 +1,10 @@
 import { pickerEntries } from './pickerEntries.ts'
 import type { Game, Item } from './store'
 
-declare const __CATALOG_ART_BASE__: string
-const artBase = typeof __CATALOG_ART_BASE__ === 'undefined' ? '' : __CATALOG_ART_BASE__
-export const hasCatalogArt = Boolean(artBase)
-const catalogPrefix = artBase || '/catalog-art/'
+declare const __CATALOG_ART_BASES__: readonly string[]
+const artBases = typeof __CATALOG_ART_BASES__ === 'undefined' ? [] : __CATALOG_ART_BASES__
+export const hasCatalogArt = artBases.length > 0
+const catalogPrefix = artBases[0] ?? '/art/hd/'
 
 export type ArtSubject = number | (Pick<Item, 'art' | 'game' | 'name' | 'catalogName'> & { mutation?: string })
 
@@ -75,15 +75,19 @@ const mutationArt: Record<string, [directory: string, files: string[]]> = {
   'stb/vulkarion.webp': ['stb-m/305', ['dia-de-muertos', 'spooky']],
 }
 
-export function catalogArtUrl(game: Game, name: string, mutation = ''): string | undefined {
+function catalogFile(game: Game, name: string, mutation = ''): string | undefined {
   const base = catalog[game].get(name)
   if (!base) return undefined
   let variant = mutation.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-  if (base === 'stb/mobytron.webp' && variant === 'rainbow') return catalogPrefix + 'stb-rainbow/mobytron.webp'
+  if (base === 'stb/mobytron.webp' && variant === 'rainbow') return 'stb-rainbow/mobytron.webp'
   if (variant === 'bee') variant = 'honey'
   const set = mutationArt[base]
-  const path = set && set[1].includes(variant) ? set[0] + '/' + variant + '.webp' : base
-  return catalogPrefix + path
+  return set && set[1].includes(variant) ? set[0] + '/' + variant + '.webp' : base
+}
+
+export function catalogArtUrl(game: Game, name: string, mutation = ''): string | undefined {
+  const file = catalogFile(game, name, mutation)
+  return file && catalogPrefix + file
 }
 
 const tints: Record<string,string> = {
@@ -100,7 +104,7 @@ const tints: Record<string,string> = {
 }
 
 type ArtImage = { src: string; alt: string; filter?: string }
-export function artImages(art: ArtSubject, mutation: string | undefined, cached: boolean): ArtImage[] {
+export function artImages(art: ArtSubject, mutation: string | undefined, cached: boolean, bases = hasCatalogArt ? artBases : [catalogPrefix]): ArtImage[] {
   const id = typeof art === 'number' ? art : art.art
   const legacy = legacyArt[id]
   const selected = mutation ?? (typeof art === 'number' ? '' : art.mutation) ?? ''
@@ -109,10 +113,14 @@ export function artImages(art: ArtSubject, mutation: string | undefined, cached:
     // Older nicknamed items kept the illustration index but lost the original picker name.
     const name = art.catalogName ?? legacy?.[0]
     if (name) {
-      const base = catalogArtUrl(art.game, name)
-      const variant = catalogArtUrl(art.game, name, selected)
-      if (variant && variant !== base) images.push({ src: variant, alt: name + ' · ' + selected })
-      if (base) images.push({ src: base, alt: name })
+      const base = catalogFile(art.game, name)
+      const variant = catalogFile(art.game, name, selected)
+      if (variant && variant !== base) {
+        for (const prefix of bases) images.push({ src: prefix + variant, alt: name + ' · ' + selected })
+      }
+      if (base) {
+        for (const prefix of bases) images.push({ src: prefix + base, alt: name })
+      }
     }
   }
   images.push(legacy

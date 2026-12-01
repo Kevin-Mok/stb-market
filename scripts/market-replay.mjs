@@ -113,6 +113,7 @@ try {
         return {src:img.getAttribute('src'),filter:img.style.filter,width:img.naturalWidth,height:img.naturalHeight}
       })
       assert.ok(art.width > 0 && art.height > 0)
+      if (art.src.startsWith('/art/hd/')) assert.deepEqual([art.width,art.height],[1080,1080])
       if (art.src.startsWith('/catalog-art/')) assert.equal(art.width,art.height)
       await first.click()
       const dialog=p.getByRole('dialog')

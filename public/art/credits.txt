@@ -14,3 +14,9 @@ The source PNGs are unchanged. The seasonal toggle uses the snowflake as
 a pale blue mask. The gift is displayed at a smaller size.
 
 The falling six-arm crystal in seasonal-crystal.png was drawn for this demo.
+
+Brainrot character, mutation and trait artwork is sourced from the public
+RotFinders game catalogs. The artwork belongs to its respective owners.
+The WebP files in /art/hd/ are resized to 1080 x 1080 with their original
+framing and transparency. For each filename, the matching source is at
+https://www.rotfinders.com/assets/rots/ followed by the path after /art/hd/.

@@ -19,11 +19,13 @@ Open the local address Vite prints, normally http://127.0.0.1:5173. An occupied 
 
 ## Character artwork
 
-The local checkout holds the RotFinders character renders in `public/catalog-art/`. Each inventory picker entry uses the image for that character in the selected game. A captured mutation uses its own render when available. Other mutations display the character’s base image. Mundialo Campiono uses its Football render.
+Marketplace cards, fictional trader portraits, the inventory picker, and image downloads use 1080 × 1080 WebPs in `public/art/hd/`. The 494 files preserve the original square framing and transparency. Known mutations have dedicated renders. Other mutations use the character’s base image, and Mundialo Campiono uses its Football render.
 
-The cache contains 494 distinct images and a `manifest.json` receipt with the source paths, dimensions and file hashes. Game artwork belongs to its respective owners. Git and Vercel uploads exclude this private reference cache. A local production build includes the cache for offline use. To restore it in another local checkout, copy the complete `public/catalog-art/` directory and restart Vite. The Vercel build loads the original character images directly from RotFinders. Unavailable images fall back to the bundled illustration for that character or a labeled placeholder. A source-only local checkout uses the bundled illustrations without contacting RotFinders. [RotFinders terms, section 14](https://www.rotfinders.com/terms/)
+The HD files ship with the app. To reproduce them, use Node 22.12+ and ImageMagick with WebP support. The command reads an original catalog cache with its source receipt, validates the hashes, and writes the resized images. The original cache and receipt stay outside Git. Game artwork belongs to its respective owners. [Artwork credits](public/art/credits.txt) · [RotFinders terms](https://www.rotfinders.com/terms/)
 
-With the local dev server running, set `DEMO_URL` to its address and run `npm run check:catalog-art` to check all 363 rendered picker images in Chrome with external requests blocked.
+node scripts/upscale-catalog-art.mjs public/catalog-art
+
+With the local dev server running, set `DEMO_URL` to its address and run `npm run check:catalog-art` to check the picker in Chrome. Use `node scripts/check-deployed-art.mjs` to check the published files.
 
 ## Demo marketplace activity
 
