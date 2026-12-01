@@ -26,3 +26,5 @@ This release follows how a visitor moves from a Brainrot listing to its seller, 
 - Sold comps now link to the recorded seller. The original STB and Go Up dialogs exposed View profile on phone and desktop. The local build and both games passed the sales replay, including the return to the exact comp.
 
 - Listings with uploads show the first photo, thumbnails, a position counter and wrapping arrows. Enter or tap opens a larger viewer with keyboard navigation. A distinct catalog control opens the original WebP. Chrome covered zero, one and two photos, downloads, focus return and both screen sizes.
+
+- The home Create a Listing action asks which game to list for. The chosen game survives account selection into inventory. The original mobile navigation shortcut enters STB directly. Chrome verified keyboard cancellation, focus restoration, both games and 1080px picker art.

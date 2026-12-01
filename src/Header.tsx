@@ -4,6 +4,7 @@ import { matchesSearch } from './marketFilters'
 import { Brand, Icon } from './Brand'
 import type { PageProps } from './store'
 import { SessionMenu } from './SessionMenu'
+import { createListingPath } from './seller-actions'
 const links = [
   ['Buy / Sell', 'market', '/market/stb', '#28be70'],
   ['RotShop', 'shop', '/shop', '#f770b3'],
@@ -26,6 +27,7 @@ export default function Header(props: PageProps) {
     setAccount(false)
     focus(false)
     search('')
+    if (path === '/' && history.state?.listingGame === 'menu') menu.current?.focus()
   }, [path])
   useEffect(() => {
     function outside(e: MouseEvent) {
@@ -39,6 +41,7 @@ export default function Header(props: PageProps) {
   }, [])
   const home = path === '/',
     item = state.items.find((i) => path === '/listing/' + i.id)
+  const listingHref = home ? createListingPath('stb', state.role) : '/dashboard/listings'
   const game = path.includes('go-up') || item?.game === 'go-up' ? 'go-up' : 'stb'
   const dashboard = path.startsWith('/dashboard')
   const market = /^\/(market|sold|listing)\//.test(path)
@@ -182,7 +185,7 @@ export default function Header(props: PageProps) {
             </button>
             {[
               ['Log in with Discord', '/account'],
-              ['＋ Create a listing', '/dashboard/listings'],
+              ['＋ Create a listing', listingHref],
               ['RotShop', '/shop'],
               ['Feature a listing', '/shop/featured'],
               ['Leaderboard', '/leaderboard'],
@@ -191,7 +194,9 @@ export default function Header(props: PageProps) {
               ['Members', '/members'],
               ['Buy / Sell', '/market/stb'],
             ].map(([s, p]) => (
-              <a key={p} href={p}>
+              <a key={p} href={p} onClick={home && p === listingHref ? () => {
+                history.replaceState({ ...history.state, listingGame: 'menu' }, '')
+              } : undefined}>
                 {s}
               </a>
             ))}

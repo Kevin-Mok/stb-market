@@ -20,8 +20,8 @@ const wizardOptions = {
     max: 500,
   },
 };
-export default function InventoryWizard({ state, update, go }: PageProps) {
-  const [game,setGame] = useState<Game>('stb');
+export default function InventoryWizard({ state, update, go, path }: PageProps) {
+  const [game,setGame] = useState<Game>(() => new URLSearchParams(path.split('?')[1]).get('game') === 'go-up' ? 'go-up' : 'stb');
   const [step,setStep] = useState(0), [search,setSearch] = useState(''), [sort,setSort] = useState('Biggest first');
   const [selected,setSelected] = useState<Item>(), [mutation,setMutation] = useState('Default'), [traits,setTraits] = useState<string[]>([]);
   const [level,setLevel] = useState('1'), [name,setName] = useState(''), [error,setError] = useState('');

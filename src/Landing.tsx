@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useId } from 'react'
 import { Brand, Wordmark } from './Brand'
 import { DayOnePreview } from './DayOnePrizes'
 import { formatIncome } from './income'
 import { Art } from './art'
+import { createListingPath } from './seller-actions'
 import { demoSubjects, rainbowMobytron, type Game, type PageProps } from './store'
 export function Welcome({
   close,
@@ -167,6 +168,23 @@ const homeShopOffers = [
 
 export default function Landing({ state, go }: PageProps) {
   const [game, setGame] = useState<Game>('stb')
+  const [listingChoice, setListingChoice] = useState<Game | null>(() => {
+    const previous = history.state?.listingGame
+    return previous === 'stb' || previous === 'go-up' ? previous : null
+  })
+  const listingId = useId()
+  const listingTrigger = useRef<HTMLButtonElement>(null)
+  const listingFocus = useRef<HTMLButtonElement>(null)
+  useEffect(() => { listingFocus.current?.focus() }, [listingChoice])
+  function closeListingChoice() {
+    setListingChoice(null)
+    history.replaceState({ ...history.state, listingGame: null }, '')
+    listingTrigger.current?.focus()
+  }
+  function createListing(game: Game) {
+    history.replaceState({ ...history.state, listingGame: game }, '')
+    go(createListingPath(game, state.role))
+  }
   const [lesson, setLesson] = useState(0),
     [slide, setSlide] = useState(0)
   const lessons = [
@@ -372,10 +390,23 @@ export default function Landing({ state, go }: PageProps) {
           ))}
         </div>
       </section>
-      <section className="rf-chooser">
+      <section className="rf-chooser home-sell" onKeyDown={(event) => {
+        if (event.key === 'Escape' && listingChoice) {
+          event.preventDefault()
+          closeListingChoice()
+        }
+      }}>
         <h2>Have something to sell?</h2>
         <p>List a Brainrot, a bundle, or an entire Full Base.</p>
-        <button onClick={() => go('/dashboard/listings')}>＋ Create a Listing</button>
+        <button ref={listingTrigger} aria-controls={listingId} aria-expanded={!!listingChoice}
+          onClick={() => listingChoice ? closeListingChoice() : setListingChoice('stb')}>＋ Create a Listing</button>
+        <div id={listingId} className="home-sell-choice" role="group" aria-labelledby={listingId + '-prompt'} hidden={!listingChoice}>
+          <p id={listingId + '-prompt'}>Which game are you listing for?</p>
+          <div>
+            <button ref={listingChoice === 'stb' ? listingFocus : undefined} onClick={() => createListing('stb')}>Steal the Brainrot →</button>
+            <button ref={listingChoice === 'go-up' ? listingFocus : undefined} onClick={() => createListing('go-up')}>Go Up →</button>
+          </div>
+        </div>
       </section>
     </main>
   )

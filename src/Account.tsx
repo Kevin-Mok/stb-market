@@ -3,9 +3,14 @@ import { useState } from 'react'
 import type { PageProps, Role } from './store'
 export function Account({ state, update, go, reset }: { reset: () => void } & PageProps) {
   const [confirm, setConfirm] = useState(false)
+  const next = new URLSearchParams(location.search).get('next')
+  const cameFromHome = !!next && history.state?.from === '/'
   function enter(role: Role) {
-    const next = new URLSearchParams(location.search).get('next')
     update((s) => ({ ...s, role }))
+    if (role === 'guest' && cameFromHome) {
+      history.back()
+      return
+    }
     go(
       role === 'guest'
         ? '/'
@@ -18,7 +23,12 @@ export function Account({ state, update, go, reset }: { reset: () => void } & Pa
   }
   return (
     <main className="rf-page">
-      <a href="/">← Home</a>
+      <a href="/" onClick={(event) => {
+        if (cameFromHome && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+          event.preventDefault()
+          history.back()
+        }
+      }}>← Home</a>
       <h1>My Account</h1>
       <p>Choose a fictional local session. Inventory, wishlist and messages stay in this browser.</p>
       <div className="rf-panel">

@@ -1,4 +1,9 @@
-import type { Item, State } from './store';
+import type { Game, Item, Role, State } from './store';
+
+export function createListingPath(game: Game, role: Role): string {
+  const wizard = '/dashboard/inventory/add?game=' + game;
+  return role === 'guest' ? '/account?next=' + encodeURIComponent(wizard) : wizard;
+}
 
 export function publishItem(state: State, id: string, price: number, mode: Item['mode'], slotLimit = 5): State {
   const item = state.items.find(entry => entry.id === id);
