@@ -146,6 +146,24 @@ export function Welcome({
     </dialog>
   )
 }
+const homeShopOffers = [
+  {
+    tier: 'gold', label: 'Full-base seller', name: 'Gold Status', price: '$10', period: '/ month',
+    details: [['Active listings', '20'], ['Listing duration', '30 days'], ['Format', 'Full bases'], ['Bump', 'Daily']],
+    action: 'Explore Gold', href: '/shop/memberships',
+  },
+  {
+    tier: 'silver', label: 'Bundle seller', name: 'Silver Status', price: '$5', period: '/ month',
+    details: [['Active listings', '12'], ['Listing duration', '14 days'], ['Format', 'Bundles of up to 6'], ['Bump', 'Weekly']],
+    action: 'Explore Silver', href: '/shop/memberships',
+  },
+  {
+    tier: 'founder', label: 'Supporter edition', name: 'RotFounder', price: '$25', period: 'once',
+    details: [['Availability', 'Sold out'], ['Edition size', '25 seats'], ['Recognition', 'Founders Wall'], ['Includes', '30 days of Gold']],
+    action: 'View Founders Wall', href: '/leaderboard?tab=founders',
+  },
+]
+
 export default function Landing({ state, go }: PageProps) {
   const [game, setGame] = useState<Game>('stb')
   const [lesson, setLesson] = useState(0),
@@ -308,31 +326,35 @@ export default function Landing({ state, go }: PageProps) {
           </button>
         </nav>
       </section>
-      <section className="home-shop">
-        <small>ROTSHOP</small>
-        <h2>Sell faster. Stand out.</h2>
-        <div>
-          {['Gold Status', 'Silver Status', 'RotFounder'].map((t, i) => (
-            <article key={t}>
-              <small>{['MOST POPULAR', 'STARTER', 'LIMITED'][i]}</small>
-              <h3>{t}</h3>
-              <b>${[10, 5, 25][i]}</b>
-              <p>
-                {
-                  [
-                    'Listing slots, featured placements and extra perks.',
-                    'Access more filters, sales insights and seller tools.',
-                    'Support the marketplace and join the supporter wall.',
-                  ][i]
-                }
-              </p>
-              <button onClick={() => go(i === 2 ? '/shop/supporters' : '/shop/memberships')}>
-                {['Go Gold', 'Choose Silver', 'View the Wall'][i]}
-              </button>
+      <section className="home-shop" aria-labelledby="home-shop-title">
+        <small>RotShop</small>
+        <h2 id="home-shop-title">Sell faster. Stand out.</h2>
+        <p>Compare seller plans, supporter perks and listing upgrades in the demo catalog.</p>
+        <div className="shop-offers">
+          {homeShopOffers.map(({ tier, label, name, price, period, details, action, href }) => (
+            <article key={tier} data-tier={tier}>
+              <small>{label}</small>
+              <h3>{name}</h3>
+              <p className="shop-price"><strong>{price}</strong> {period}</p>
+              <dl>
+                {details.map(([term, value]) => (
+                  <div key={term}><dt>{term}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+              <a href={href}>{action}<span aria-hidden="true">→</span></a>
             </article>
           ))}
         </div>
-        <a href="/shop/upgrades">Bumps and listing upgrades →</a>
+        <nav aria-label="More RotShop offers">
+          <a href="/shop/upgrades"><i aria-hidden="true">↑</i><span>Bump packs<small>From $1.50</small></span></a>
+          <a href="/shop/featured"><i aria-hidden="true">✦</i><span>Featured spots<small>From $3 / day</small></span></a>
+          <a href="/shop/supporters"><i aria-hidden="true">ϟ</i><span>RotBooster<small>$5 / month</small></span></a>
+        </nav>
+        <a className="shop-gifts" href="/shop/memberships">
+          <img src="/art/twemoji-gift.png" alt="" width="24" height="24" />
+          <span>Preview membership gifts</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </section>
       <section className="home-community">
         <small>JOIN THE COMMUNITY</small>
