@@ -14,3 +14,5 @@ This release follows how a visitor moves from a Brainrot listing to its seller, 
 ## Release evidence
 
 - Seller profiles now open from directory rows, market cards and listing details. The desktop and mobile Chrome replays covered keyboard focus, return navigation and original 1080px portraits. The production build and ten unit suites passed.
+
+- Sold Comps separates verified sale, user report and asking-price medians and ranges. Bundles show their roster and full price. The STB bundle was observed publicly. Go Up groups and full bases follow the same convention in the fictional demo. Both games passed desktop and mobile sales replays, the build and eleven unit suites.

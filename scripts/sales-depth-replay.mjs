@@ -83,17 +83,31 @@ try {
         const chosen = group.find(s => s.id === id)
         assert.ok(chosen.itemIds.length >= 2)
         const soldItems = dialog.locator('section').filter({ has: page.getByRole('heading', { name: 'Items in this sale' }) })
-        const names = await soldItems.locator('li').allTextContents()
+        assert.equal(await dialog.getByRole('heading', { name: /Price trend/ }).count(), 0, 'Group totals must not show single-item pricing')
+        assert.equal(await dialog.locator('.mk-history-lock, [data-chart], .mk-asking-listings').count(), 0)
+        assert.ok((await dialog.locator('.mk-history-sale').innerText()).includes(usd(chosen.price)))
+        const names = await soldItems.locator('li strong').allTextContents()
+        const firstItem = items.get(chosen.itemIds[0])
+        const firstRow = await soldItems.locator('li').first().innerText()
+        assert.ok(firstRow.includes(firstItem.mutation) && firstRow.includes('LVL ' + firstItem.level))
         assert.ok(names.length <= 6)
         const more = soldItems.getByRole('button', { name: 'Next' })
         while (await more.count() && await more.isEnabled()) {
           await more.click()
-          names.push(...await soldItems.locator('li').allTextContents())
+          names.push(...await soldItems.locator('li strong').allTextContents())
         }
         assert.deepEqual(names, chosen.itemIds.map(id => items.get(id).name))
-        await dialog.getByText('Price charts come with Silver.').waitFor()
+        assert.match(await soldItems.innerText(), /whole (bundle|base)/i)
         await button('Close sold comp').click()
         await dialog.waitFor({ state: 'hidden' })
+        const extraName = items.get(chosen.itemIds[1]).name
+        const includesName = s => (s.itemIds ?? [s.itemId]).some(id =>
+          items.get(id).name.toLowerCase().includes(extraName.toLowerCase()))
+        if (mobile) await page.getByRole('button', { name: /Filters/ }).click()
+        await page.getByPlaceholder('Search by name').fill(extraName)
+        if (mobile) await button('Show results').click()
+        assert.equal(await compCount.innerText(), group.filter(includesName).length.toLocaleString('en-US') + ' sold comps')
+        await filter('Clear filters')
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       log(width + 'px ' + game + ' · ' + singles.length + ' singles, page bounds, both price orders, source and group contents')
@@ -171,8 +185,34 @@ try {
         assert.ok(labels.includes(date + ' · ' + usd(average) + ' · ' + prices.length + (prices.length === 1 ? ' sale' : ' sales')))
       }
     }
+    async function verifyComparisons(exact) {
+      const scoped = group.filter(s => !exact || items.get(s.itemId).mutation === item.mutation)
+      const listings = data.items.filter(i => i.game === item.game && i.name === item.name && i.status === 'listed' &&
+        (!i.kind || i.kind === 'Single Item') && (!exact || i.mutation === item.mutation))
+      const series = [scoped.filter(s => s.verified), scoped.filter(s => !s.verified), listings.filter(i => i.mode === 'sale')]
+      assert.ok((await dialog.locator('.mk-asking-listings h3').innerText()).includes(listings.length + ' listed'))
+      for (const [index, rows] of series.entries()) {
+        const cell = dialog.locator('.mk-history-metrics > div').nth(index)
+        const prices = rows.map(row => row.price).sort((a,b) => a - b)
+        if (!prices.length) {
+          assert.match(await cell.innerText(), /None yet/)
+          continue
+        }
+        const middle = Math.floor(prices.length / 2)
+        const median = prices.length % 2 ? prices[middle] : (prices[middle - 1] + prices[middle]) / 2
+        assert.equal(await cell.locator('b').innerText(), usd(median))
+        const noun = index === 2 ? 'listing' : 'sale'
+        if (prices.length === 1) assert.ok((await cell.innerText()).includes('1 ' + noun))
+        else {
+          assert.ok((await cell.innerText()).includes('Median of ' + prices.length + ' ' + noun + 's'))
+          assert.ok((await cell.innerText()).includes(usd(prices[0]) + ' to ' + usd(prices.at(-1))))
+        }
+      }
+    }
+    await verifyComparisons(false)
     await verifyChart(group)
     await dialog.getByRole('button', { name: item.mutation + ' only' }).click()
+    await verifyComparisons(true)
     await verifyChart(group.filter(s => items.get(s.itemId).mutation === item.mutation))
     await button('All mutations').click()
     const related = dialog.locator('.mk-related-comps')

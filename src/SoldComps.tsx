@@ -2,11 +2,17 @@ import { useState, useRef, useMemo } from 'react'
 import type { Game, Item, State, PageProps as Props } from './store'
 import { goldPreview } from './store'
 import SalesPager from './SalesPager'
+import { priceSummary } from './soldPrices'
 import { Art } from './art'
 import { formatIncome as income, parseIncome } from './income'
 import { games, money, active, Empty, Modal, Pick } from './MarketUI'
 const kindLabels = { single: 'Single', bundle: 'Bundle', base: 'Full base' }
 type CompsProps = { props: Props; game: Game; open: (i: Item) => void }
+type Sale = State['sales'][number]
+function groupSize(sale: Sale) {
+  const size = sale.itemIds?.length
+  return size ? size + (size === 1 ? ' Brainrot' : ' Brainrots') : 'Group sale'
+}
 const pageSize = 24
 const day = 86_400_000
 const emptyFilters = {
@@ -52,21 +58,24 @@ function CompsView({ props, game, open, paid }: CompsProps & { paid: boolean }) 
   }
   const gameSales = useMemo(() => state.sales.flatMap(sale => {
     const item = itemsById.get(sale.itemId)
-    return item ? [{ item, sale }] : []
+    if (!item) return []
+    const members = sale.kind !== 'single' && sale.itemIds?.length
+      ? sale.itemIds.flatMap(id => itemsById.get(id) ?? []) : [item]
+    return [{ item, sale, members }]
   }), [state.sales, itemsById])
-  const mutations = useMemo(() => [...new Set(gameSales.map(row => row.item.mutation))].sort(), [gameSales])
-  const soldTraits = useMemo(() => [...new Set(gameSales.flatMap(row => row.item.traits))].sort(), [gameSales])
+  const mutations = useMemo(() => [...new Set(gameSales.flatMap(row => row.members.map(i => i.mutation)))].sort(), [gameSales])
+  const soldTraits = useMemo(() => [...new Set(gameSales.flatMap(row => row.members.flatMap(i => i.traits)))].sort(), [gameSales])
   const rows = useMemo(() => {
     const search = query.trim().toLowerCase()
     const minIncome = ranges.minIncome.trim() ? parseIncome(ranges.minIncome) : 0
     const maxIncome = ranges.maxIncome.trim() ? parseIncome(ranges.maxIncome) : Infinity
     const minLevel = ranges.minLevel ? Number(ranges.minLevel) : 0
     const maxLevel = ranges.maxLevel ? Number(ranges.maxLevel) : Infinity
-    return gameSales.filter(({ item, sale }) =>
-      sale.kind === kind && item.name.toLowerCase().includes(search) && (!mutation || mutation === item.mutation) &&
-      (!paid || (item.income >= minIncome && item.income <= maxIncome && item.level >= minLevel &&
-        item.level <= maxLevel && traits.every(trait => item.traits.includes(trait)))) &&
-      (source === 'All' || (source === 'Verified') === !!sale.verified)
+    return gameSales.filter(({ sale, members }) =>
+      sale.kind === kind && (source === 'All' || (source === 'Verified') === !!sale.verified) &&
+      members.some(item => item.name.toLowerCase().includes(search) && (!mutation || mutation === item.mutation) &&
+        (!paid || (item.income >= minIncome && item.income <= maxIncome && item.level >= minLevel &&
+          item.level <= maxLevel && traits.every(trait => item.traits.includes(trait)))))
     ).sort((a, b) => sort === 'Highest price' ? b.sale.price - a.sale.price
       : sort === 'Lowest price' ? a.sale.price - b.sale.price : b.sale.date.localeCompare(a.sale.date))
   }, [gameSales, query, kind, mutation, paid, ranges, traits, source, sort])
@@ -191,7 +200,8 @@ function CompsView({ props, game, open, paid }: CompsProps & { paid: boolean }) 
                   <article key={sale.id} className="mk-comp-card">
                     <button
                       className="mk-card-link"
-                      aria-label={'Open sold comp for ' + item.name}
+                      aria-label={sale.kind === 'single' ? 'Open sold comp for ' + item.name
+                        : 'Open ' + kindLabels[sale.kind] + ' including ' + item.name}
                       onClick={() => openComp(sale.id)}
                     >
                       <div className={'mk-comp-picture mk-art-bed art-' + item.art}>
@@ -201,13 +211,13 @@ function CompsView({ props, game, open, paid }: CompsProps & { paid: boolean }) 
                         </span>
                         <Art art={item} />
                         <div className="mk-art-title">
-                          <strong>{item.name}</strong>
-                          <span>{item.mutation}</span>
+                          <strong>{sale.kind === 'single' ? item.name : kindLabels[sale.kind]}</strong>
+                          <span>{sale.kind === 'single' ? item.mutation : 'Includes ' + item.name}</span>
                         </div>
                       </div>
                       <div className="mk-card-stats">
-                        <b>LVL {item.level}</b>
-                        <b>{income(item.income)}</b>
+                        {sale.kind === 'single' ? <><b>LVL {item.level}</b><b>{income(item.income)}</b></>
+                          : <b>{groupSize(sale)}</b>}
                       </div>
                       <div className="mk-sale-line">
                         <small>SOLD</small> {money(sale.price)} ·{' '}
@@ -306,36 +316,7 @@ function PriceHistory({
   openComp: (id: string) => void
   plans: () => void
 }) {
-  const [exact, setExact] = useState(false)
-  const [relatedPage, setRelatedPage] = useState(1)
-  const [askingPage, setAskingPage] = useState(1)
-  const [groupPage, setGroupPage] = useState(1)
-  const [now] = useState(Date.now)
-  const start = Math.floor(now / day) * day - 13 * day
-  const { comps, asking } = useMemo(() => {
-    const matches = (other: Item) => other.name === item.name && (!exact || other.mutation === item.mutation)
-    const comps = state.sales.filter(row => {
-      const subject = itemsById.get(row.itemId)
-      const soldAt = Date.parse(row.date)
-      return row.kind === 'single' && subject && matches(subject) && soldAt >= start && soldAt <= now
-    }).sort((a, b) => b.date.localeCompare(a.date))
-    const asking = [...itemsById.values()].filter(other => other.status === 'listed' && matches(other))
-    return { comps, asking }
-  }, [state.sales, itemsById, item, exact, start, now])
-  const related = comps.filter(s => s.id !== sale.id)
-  const group = Array.isArray(sale.itemIds) ? sale.itemIds : [sale.itemId]
-  const detailSize = 6
-  const slicePage = <T,>(rows: T[], page: number) => rows.slice((page - 1) * detailSize, page * detailSize)
-  function mutationFilter(value: boolean) {
-    setExact(value)
-    setRelatedPage(1)
-    setAskingPage(1)
-  }
-  const data = [
-    { title: 'Verified', values: comps.filter((s) => s.verified).map((s) => s.price) },
-    { title: 'User-Reported', values: comps.filter((s) => !s.verified).map((s) => s.price) },
-    { title: 'Asking now', values: asking.filter((i) => i.mode === 'sale').map((i) => i.price) },
-  ]
+  const groupSale = sale.kind !== 'single'
   return (
     <Modal label="Sold comp" close={close} kind="mk-history">
       <div className="mk-history-title">
@@ -345,16 +326,16 @@ function PriceHistory({
         </button>
       </div>
       <div className="mk-history-summary">
-        <span className="mk-pill">{item.mutation}</span> <small>{games[item.game]}</small>
-        <h2>{item.name}</h2>
-        <div className="mk-chips">
+        <span className="mk-pill">{groupSale ? groupSize(sale) : item.mutation}</span> <small>{games[item.game]}</small>
+        <h2>{groupSale ? kindLabels[sale.kind] : item.name}</h2>
+        {!groupSale && <div className="mk-chips">
           <b>LVL {item.level}</b>
           <b>{income(item.income)}</b>
-        </div>
+        </div>}
       </div>
       <div className="mk-history-sale">
         <div>
-          <small>SOLD FOR</small>
+          <small>{groupSale ? (sale.kind === 'bundle' ? 'BUNDLE TOTAL' : 'FULL BASE TOTAL') : 'SOLD FOR'}</small>
           <strong>{money(sale.price)}</strong>
           <small>
             {shortDate(sale.date)} · {kindLabels[sale.kind]} sale
@@ -376,11 +357,93 @@ function PriceHistory({
           Sold by <b>{sale.owner}</b>
         </span>
       </div>
-      {sale.kind !== 'single' && <section>
-        <h3>Items in this sale</h3>
-        <ul>{slicePage(group, groupPage).map(id => <li key={id}>{itemsById.get(id)?.name ?? 'Item'}</li>)}</ul>
-        <SalesPager label="Sale item pages" page={groupPage} pages={Math.ceil(group.length / detailSize)} change={setGroupPage} />
-      </section>}
+      {groupSale ? <GroupContents sale={sale} itemsById={itemsById} sales={state.sales} openComp={openComp} />
+        : <SingleComparisons {...{ item, sale, state, itemsById, openComp, open, plans }} />}
+    </Modal>
+  )
+}
+
+const detailSize = 6
+function slicePage<T>(rows: T[], page: number) {
+  return rows.slice((page - 1) * detailSize, page * detailSize)
+}
+
+function GroupContents({ sale, itemsById, sales, openComp }: {
+  sale: Sale; itemsById: Map<string, Item>; sales: Sale[]; openComp: (id: string) => void
+}) {
+  const [page, setPage] = useState(1)
+  const [relatedPage, setRelatedPage] = useState(1)
+  const ids = sale.itemIds?.length ? sale.itemIds : [sale.itemId]
+  const label = sale.kind === 'bundle' ? 'bundle' : 'base'
+  const related = useMemo(() => {
+    // Old reports can hold just the lead item. Only compare complete, known rosters.
+    function rosterKey(ids?: string[]) {
+      if (!ids?.length) return null
+      const names = ids.map(id => itemsById.get(id)?.name)
+      return names.every(Boolean) ? JSON.stringify(names.sort()) : null
+    }
+    const key = rosterKey(sale.itemIds)
+    return key ? sales.filter(other => other.id !== sale.id && other.kind === sale.kind &&
+      other.itemIds?.length === sale.itemIds?.length && rosterKey(other.itemIds) === key)
+      .sort((a, b) => b.date.localeCompare(a.date)) : []
+  }, [sale, sales, itemsById])
+  return <>
+    <section className="mk-group-contents">
+      <h3>Items in this sale</h3>
+      <ul>{slicePage(ids, page).map((id, index) => {
+        const member = itemsById.get(id)
+        return <li key={id + '-' + index}>{member ? <>
+          <Art art={member} decorative />
+          <span><strong>{member.name}</strong><small>{member.mutation} · LVL {member.level} · {income(member.income)}</small></span>
+        </> : <span>Item details unavailable</span>}</li>
+      })}</ul>
+      <SalesPager label="Sale item pages" page={page} pages={Math.ceil(ids.length / detailSize)} change={setPage} />
+      <p>The sale price covers the whole {label}.</p>
+    </section>
+    <section className="mk-related-comps">
+      <h3>Related comps <small>same {label} contents</small></h3>
+      {related.length ? <div className="mk-history-rows">
+        {slicePage(related, relatedPage).map(other => <button key={other.id} onClick={() => openComp(other.id)}>
+          <span>{money(other.price)} · {shortDate(other.date)}</span><small>{kindLabels[other.kind]} ›</small>
+        </button>)}
+        <SalesPager label="Related comp pages" page={relatedPage} pages={Math.ceil(related.length / detailSize)} change={setRelatedPage} />
+      </div> : <p>No other sales with the same recorded contents.</p>}
+    </section>
+  </>
+}
+
+function SingleComparisons({ item, sale, state, itemsById, openComp, open, plans }: {
+  item: Item; sale: Sale; state: State; itemsById: Map<string, Item>; openComp: (id: string) => void
+  open: (item: Item) => void; plans: () => void
+}) {
+  const [exact, setExact] = useState(false)
+  const [relatedPage, setRelatedPage] = useState(1)
+  const [askingPage, setAskingPage] = useState(1)
+  const [now] = useState(Date.now)
+  const start = Math.floor(now / day) * day - 13 * day
+  const { comps, asking } = useMemo(() => {
+    const matches = (other: Item) => other.name === item.name && (!exact || other.mutation === item.mutation)
+    const comps = state.sales.filter(row => {
+      const subject = itemsById.get(row.itemId)
+      const soldAt = Date.parse(row.date)
+      return row.kind === 'single' && subject && matches(subject) && soldAt >= start && soldAt <= now
+    }).sort((a, b) => b.date.localeCompare(a.date))
+    const asking = [...itemsById.values()].filter(other => other.status === 'listed' &&
+      (!other.kind || other.kind === 'Single Item') && matches(other))
+    return { comps, asking }
+  }, [state.sales, itemsById, item, exact, start, now])
+  const related = comps.filter(s => s.id !== sale.id)
+  function mutationFilter(value: boolean) {
+    setExact(value)
+    setRelatedPage(1)
+    setAskingPage(1)
+  }
+  const data = [
+    { title: 'Verified', values: comps.filter((s) => s.verified).map((s) => s.price) },
+    { title: 'User-Reported', values: comps.filter((s) => !s.verified).map((s) => s.price) },
+    { title: 'Asking now', values: asking.filter((i) => i.mode === 'sale').map((i) => i.price) },
+  ]
+  return <>
       <h3>
         Price trend <small>sold prices · last 14 days</small>
       </h3>
@@ -393,15 +456,16 @@ function PriceHistory({
         </button>
       </div>
       <div className="mk-history-metrics">
-        {data.map(({ title, values }) => (
-          <div key={title}>
+        {data.map(({ title, values }) => {
+          const summary = priceSummary(values)
+          const noun = title === 'Asking now' ? 'listing' : 'sale'
+          return <div key={title}>
             <small>{title}</small>
-            <b>{values.length ? money(values.reduce((a, b) => a + b, 0) / values.length) : '—'}</b>
-            <small>
-              {values.length ? values.length + (title === 'Asking now' ? ' listed' : ' sold') : 'None yet'}
-            </small>
+            <b>{summary ? money(summary.median) : '—'}</b>
+            <small>{!summary ? 'None yet' : values.length === 1 ? '1 ' + noun : 'Median of ' + values.length + ' ' + noun + 's'}</small>
+            {summary && values.length > 1 && <small className="mk-price-range">{money(summary.low)} to {money(summary.high)}</small>}
           </div>
-        ))}
+        })}
       </div>
       {goldPreview(state.role) ? <SalePriceChart sales={comps} start={start} /> : <div className="mk-history-lock">
         <span>
@@ -429,6 +493,5 @@ function PriceHistory({
           <SalesPager label="Current listing pages" page={askingPage} pages={Math.ceil(asking.length / detailSize)} change={setAskingPage} />
         </div> : <p>No current listings.</p>}
       </section>
-    </Modal>
-  )
+  </>
 }
