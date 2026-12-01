@@ -40,3 +40,5 @@ Compare the home page, community directory, search and Discover controls with th
 - Discover provides Request a Middleman on both game markets. Guest listing creation returns to My Listings after sign-in. Desktop keyboard and phone touch replays covered both flows.
 
 - Market autocomplete exposes matches, keyboard selection, a clear action and per-game counts. Desktop STB and mobile Go Up Chrome replays covered Enter, Escape, arrow navigation and focus restoration.
+
+- Both game markets now show six shortcuts matching the visible reference. Search focuses the current market input, and Sold Comps and listing creation retain the game. Chrome checked STB desktop and Go Up mobile.

@@ -817,6 +817,8 @@ function Wishlist({ props, open }: { props: Props; open: (i: Item) => void }) {
   )
 }
 
+import { MarketCapabilities } from './MarketCapabilities'
+
 export default function Market(props: Props) {
   const { path, state, go } = props
   const isDetail = path.startsWith('/listing/')
@@ -842,6 +844,7 @@ export default function Market(props: Props) {
       ) : (
         <Listings key={game} props={{ ...props, path: contentPath }} game={game} open={open} />
       )}
+      {path.startsWith('/market/') && <MarketCapabilities game={game} state={state} />}
       {isDetail &&
         (item ? (
           <Detail key={item.id} props={props} item={item} close={close} />
