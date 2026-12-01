@@ -42,18 +42,29 @@ try{
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' overflow')
     }
     await p.emulateMedia({reducedMotion:'no-preference'})
-    const snow=p.locator('.rf-snow span').first()
-    const descent=await snow.evaluate(el=>{
-      const animation=el.getAnimations()[0]
-      const {delay,duration}=animation.effect.getTiming()
-      animation.pause()
-      const topAt=fraction=>{
-        animation.currentTime=delay+duration*fraction
-        return el.getBoundingClientRect().top
-      }
-      return (topAt(.75)-topAt(.25))/innerHeight
+    const particles=p.locator('.rf-snow span:visible')
+    assert.equal(await particles.count(),width===390?80:170,'seasonal field density')
+    const moving=await particles.evaluateAll(async elements=>{
+      const start=elements.map(el=>el.getBoundingClientRect().top)
+      await new Promise(resolve=>setTimeout(resolve,180))
+      return elements.filter((el,i)=>el.getBoundingClientRect().top>start[i]+1).length/elements.length
     })
-    assert.ok(descent>.45,'snow should fall through the viewport')
+    assert.ok(moving>.9,'particles should advance with real elapsed time')
+    const snow=particles.first()
+    const movement=await snow.evaluate(el=>{
+      const [fall,sway]=el.getAnimations()
+      fall.pause();sway.pause()
+      const measure=(animation,axis,fraction)=>{
+        const {delay,duration}=animation.effect.getTiming()
+        animation.currentTime=delay+duration*(fraction+2)
+        return el.getBoundingClientRect()[axis]
+      }
+      const descent=(measure(fall,'top',.75)-measure(fall,'top',.25))/innerHeight
+      const left=measure(sway,'left',0),right=measure(sway,'left',1),returning=measure(sway,'left',2)
+      return {descent,across:right-left,back:right-returning}
+    })
+    assert.ok(movement.descent>.45,'snow should fall through the viewport')
+    assert.ok(movement.across>20 && movement.back>20,'snow should sway both ways during its descent')
     await p.emulateMedia({reducedMotion:'reduce'})
     assert.equal(await snow.evaluate(e=>getComputedStyle(e).animationName),'none')
     const toggle=p.getByRole('button',{name:'Seasonal snow'})

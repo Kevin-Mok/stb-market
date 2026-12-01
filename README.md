@@ -44,8 +44,8 @@ Open **My Account → Reset local data → Confirm reset**. The welcome screen r
 ## Review and verification
 
 - Use the home page marketplace chooser to preview both games. In a market, choose **Buy Now** or **Auctions**, and remove individual filters directly from the applied filters row. On phones, the Filters button shows how many filters are applied.
-- Use **Seasonal snow** in the lower-left corner to turn the snowfall on or off. The preference survives refresh. With reduced motion enabled, the snow stays still.
-- RotShop on the home page compares the demo seller plans and links to the existing previews. The snowflake and gift PNGs are Twemoji graphics used under CC BY 4.0. See the [artwork credits](public/art/credits.txt) for sources and display changes.
+- Use **Seasonal snow** in the lower-left corner to turn the snowfall on or off. Small soft dots and six-armed crystals drift sideways as they fall. The preference survives refresh. With reduced motion enabled, the snow stays still.
+- RotShop on the home page compares the demo seller plans and links to the existing previews. The snow control icon and gift PNG are Twemoji graphics used under CC BY 4.0. See the [artwork credits](public/art/credits.txt) for sources and display changes.
 The following reference documents and captures are available in the research checkout.
 
 - [Coverage and discovery queue](docs/coverage.md) links source evidence, routes, replay outcomes and remaining work.

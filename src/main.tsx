@@ -20,22 +20,24 @@ const aliases: Record<string, string> = {
   '/stb/sold-comps': '/sold/stb',
   '/goup/sold-comps': '/sold/go-up',
 }
-const snowParticles = Array.from({ length: 52 }, (_, i) => {
-  const depth = i % 3
-  const duration = 22 - depth * 4 + i % 5
-  const phase = (i * 61.803 + 13) % 100
+const snowParticles = Array.from({ length: 170 }, (_, i) => {
+  const isCrystal = i % 3 === 2
+  const phase = Math.random()
+  const fall = 13 + Math.random() * 25
+  const sway = 3.8 + Math.random() * 1.2
   return (
     <span
       key={i}
-      className={i % 4 === 1 ? 'rf-snow-flake' : 'rf-snow-dot'}
+      className={isCrystal ? 'rf-snow-flake' : 'rf-snow-dot'}
       style={{
-        left: ((i * 56.984 + 7) % 100) + '%',
-        fontSize: 11 + (i * 5) % 9,
-        opacity: 0.34 + depth * 0.19,
-        animationDuration: duration + 's',
-        animationDelay: -(phase / 100) * duration + 's',
-        '--drift': ((i * 13) % 55 - 27) + 'px',
-        '--rest-y': phase + '%',
+        left: Math.random() * 100 + '%',
+        fontSize: isCrystal ? 10 + Math.random() * 6 : 2.5 + Math.random() ** 2 * 4,
+        opacity: 0.35 + Math.random() * 0.52,
+        animationDuration: fall + 's, ' + sway + 's',
+        animationDelay: -phase * fall + 's, ' + -Math.random() * sway * 2 + 's',
+        '--sway': 22 + Math.random() * 10 + 'px',
+        '--angle': Math.random() * 360 + 'deg',
+        '--rest-y': phase * 100 + '%',
       } as React.CSSProperties}
     />
   )
@@ -220,6 +222,7 @@ function App() {
         className="snow-toggle"
         aria-label="Seasonal snow"
         aria-pressed={snow}
+        title={snow ? 'Turn snow off' : 'Turn snow on'}
         onClick={() => {
           setSnow(!snow)
           try {
@@ -229,7 +232,7 @@ function App() {
           }
         }}
       >
-        ❄
+        <span aria-hidden="true" />
       </button>
       {warning && (
         <button role="alert" className="rf-toast" onClick={() => warn('')}>

@@ -1,0 +1,20 @@
+# Marketplace activity and profile artwork
+
+The release expands the two demo markets, public sales history and member directory, and matches the reference site's winter decoration and profile picture treatment. Each feature ships as a separate commit. GitHub pushes to `main` update production.
+
+## Starting point
+
+The opening build had 303 active Steal the Brainrot listings, 18 Go Up listings, 32 recorded sales and five directory entries. The supplied winter reference shows fine branched crystals among soft dots of unequal sizes.
+
+## Acceptance checks
+
+- Reproduce the screenshot's particle mix and the source animation in real Chrome at desktop and mobile widths. Check the toggle, reload and reduced motion.
+- Show consistent profile artwork with a legible fallback wherever the same fictional trader appears.
+- Browse, search and page through 5,000 distinct fictional members. Keep personal profile visibility and display-name preferences intact.
+- Give both markets varied active listings from the demo community. Preserve existing listings, user edits and browser storage capacity.
+- Make past sales, prices and timestamps browsable in both games and on the demo seller's history page. Keep charts, filters and real user-entered sales consistent with those records.
+- Check the pushed SHA on Vercel, then exercise the real production routes. Refresh must retain saved changes.
+
+## Feature milestones
+
+- Snowfall. The original 784 × 1214 reference crop showed 30 visible shapes and a largest flake 27 pixels wide. The revised frame measured 28 shapes with the same maximum width. Chrome verified motion, toggle persistence and reduced motion at 1440 and 390 pixels.

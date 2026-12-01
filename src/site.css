@@ -830,49 +830,61 @@ p {
 .rf-snow span {
   position: absolute;
   top: -24px;
-  color: #edf7ff;
-  line-height: 1;
-  animation: rf-snowfall linear infinite;
-}
-.rf-snow-dot {
-  width: .36em;
-  height: .36em;
-  background: radial-gradient(circle, currentColor 30%, transparent 72%);
-}
-.rf-snow-flake {
   width: 1em;
   height: 1em;
+  color: #fff;
+  animation: rf-snowfall linear infinite, rf-snowsway ease-in-out infinite alternate;
+}
+.rf-snow-dot {
+  background: radial-gradient(closest-side, currentColor 48%, transparent);
+}
+.rf-snow-flake {
   background: currentColor;
-  mask: url('/art/twemoji-snowflake.png') center / contain no-repeat;
+  mask: url('/art/seasonal-crystal.png') center / contain no-repeat;
 }
 @keyframes rf-snowfall {
-  from {
-    transform: translate(0, 0) rotate(-35deg);
-  }
-  to {
-    transform: translate(var(--drift), calc(100dvh + 48px)) rotate(120deg);
-  }
+  from { transform: translateY(0) rotate(var(--angle)); }
+  to { transform: translateY(calc(100dvh + 48px)) rotate(calc(var(--angle) + 1turn)); }
+}
+@keyframes rf-snowsway {
+  from { translate: calc(-1 * var(--sway)) 0; }
+  to { translate: var(--sway) 0; }
 }
 @media (max-width: 640px) {
-  .rf-snow span:nth-child(n + 27) {
-    display: none;
-  }
+  .rf-snow span:nth-child(n + 81) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rf-snow span {
     top: var(--rest-y);
+    rotate: var(--angle);
   }
 }
 .snow-toggle {
   position: fixed;
-  bottom: 15px;
-  left: 15px;
-  width: 42px;
-  height: 42px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  border: 1px solid #ffffff33;
   border-radius: 50%;
   z-index: 13;
-  background: #151822;
+  background: #11151bd9;
+  color: #d2e9ff;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 5px 16px #0006;
+}
+.snow-toggle span {
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  mask: url('/art/twemoji-snowflake.png') center / contain no-repeat;
+}
+.snow-toggle[aria-pressed='false'] { opacity: .58; }
+@media (max-width: 640px) {
+  .snow-toggle { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 .rf-toast {
   position: fixed;
