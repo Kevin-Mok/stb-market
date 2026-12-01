@@ -1395,3 +1395,8 @@
   .mk-wish-tabs .wish-short { display: inline; }
   .mk-wish-tabs .wish-long { display: none; }
 }
+
+.mk-item {position:relative}
+.mk-item>.mk-card-link::after {content:'';position:absolute;inset:0;z-index:1;cursor:pointer}
+.mk .mk-seller-link {color:inherit;text-decoration:none}.mk .mk-seller-link:hover {text-decoration:underline}
+.mk-card-foot .mk-seller-link {position:relative;z-index:2}.mk-sold-by>.mk-seller-link {margin-right:auto}

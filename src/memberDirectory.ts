@@ -1,16 +1,17 @@
 import { DEMO_MEMBER_COUNT, demoMemberAt } from './demoMembers.ts'
 import type { Item, State } from './store'
 
-export type Member = ReturnType<typeof demoMemberAt>
-export type ProfileEdit = { display?: unknown; discoverable?: unknown }
+export type Member = ReturnType<typeof demoMemberAt> & { bio?: string }
+export type ProfileEdit = { display?: unknown; discoverable?: unknown; bio?: unknown }
 
-export function publicRoster(edits: Map<string, ProfileEdit>): Member[] {
+export function publicRoster(edits: Map<string, ProfileEdit>, includeHidden = false): Member[] {
   const members: Member[] = []
   for (let index = 0; index < DEMO_MEMBER_COUNT; index++) {
-    const member = demoMemberAt(index)
+    const member: Member = demoMemberAt(index)
     const edit = edits.get(member.id)
-    if (edit?.discoverable === false) continue
+    if (!includeHidden && edit?.discoverable === false) continue
     if (typeof edit?.display === 'string' && edit.display.trim()) member.name = edit.display.trim()
+    if (typeof edit?.bio === 'string') member.bio = edit.bio.trim()
     members.push(member)
   }
   return members
@@ -56,3 +57,5 @@ export function rankMembers(members: Member[], sales: State['sales'], tab: strin
   })
   return rows.sort((a, b) => (tab === 'Founders' ? a.total - b.total : b.total - a.total) || a.name.localeCompare(b.name))
 }
+
+export const sellerPath = (id: string) => '/seller/' + encodeURIComponent(id)

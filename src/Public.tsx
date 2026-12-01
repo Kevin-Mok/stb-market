@@ -1,7 +1,9 @@
 import { ProfileAvatar } from './ProfileAvatar'
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
-import { activeListings, publicRoster, rankMembers, type ProfileEdit } from './memberDirectory'
-import type {Item,PageProps} from './store'
+import { activeListings, publicRoster, rankMembers, sellerPath, type ProfileEdit } from './memberDirectory'
+import { money, toggle } from './MarketUI'
+import { formatIncome } from './income'
+import type {PageProps} from './store'
 import {goldPreview,prefix,rainbowMobytron} from './store'
 import {Art} from './art'
 import Landing from './Landing'
@@ -11,7 +13,7 @@ import './public.css'
 export const resources=[['Buy / Sell','/market/stb'],['Go Up','/market/go-up'],['Sold Comps','/sold/stb'],['Wishlist','/wishlist'],['RotShop','/shop'],['Promos','/promos'],['Giveaways','/giveaways'],['Communities','/communities'],['FAQ','/faq'],['My Account','/account'],['Academy','/academy'],...informationLinks]
 const titleMap:Record<string,string>={'/members':'Members','/leaderboard':'Leaderboard','/communities':'Discords & Middlemen','/middleman':'Middleman Ticket Builder','/giveaways':'Giveaways','/advent':'25 Days of Giveaways','/faq':'FAQ','/academy':'RotFinders Academy','/promos':'Promos'}
 const profilePrefix = prefix + 'profile.'
-function readRoster() {
+function readRoster(includeHidden: boolean) {
   const edits = new Map<string, ProfileEdit>()
   try {
     for (const key of Object.keys(localStorage)) {
@@ -22,25 +24,26 @@ function readRoster() {
       } catch { /* Use the fixture for an unreadable local profile. */ }
     }
   } catch { /* Storage may be unavailable in a private session. */ }
-  return publicRoster(edits)
+  return publicRoster(edits, includeHidden)
 }
-function usePublicRoster() {
-  const [members, setMembers] = useState(readRoster)
+function usePublicRoster(includeHidden = false) {
+  const [members, setMembers] = useState(() => readRoster(includeHidden))
   useEffect(() => {
     const update = (event: StorageEvent) => {
-      if (!event.key || event.key.startsWith(profilePrefix)) setMembers(readRoster())
+      if (!event.key || event.key.startsWith(profilePrefix)) setMembers(readRoster(includeHidden))
     }
     window.addEventListener('storage', update)
     return () => window.removeEventListener('storage', update)
-  }, [])
+  }, [includeHidden])
   return members
 }
 
 const formatNumber = new Intl.NumberFormat('en-US')
-function PagedRows<T>({ rows, label, size = 18, children }: {
-  rows: T[]; label: string; size?: number; children: (slice: T[], start: number) => ReactNode
+const directoryPageSize = 18
+function PagedRows<T>({ rows, label, size = 18, initialPage = 1, children }: {
+  rows: T[]; label: string; size?: number; initialPage?: number; children: (slice: T[], start: number) => ReactNode
 }) {
-  const [requested, setPage] = useState(1)
+  const [requested, setPage] = useState(initialPage)
   const pages = Math.max(1, Math.ceil(rows.length / size))
   const page = Math.min(requested, pages), start = (page - 1) * size, end = Math.min(start + size, rows.length)
   return <><div className="pub-result-bar"><span role="status">{end ? `${start + 1}–${formatNumber.format(end)} of ` : ''}<strong>{formatNumber.format(rows.length)}</strong> {label}</span>
@@ -61,21 +64,19 @@ function Tabs({choices,value,choose,label}:{choices:string[],value:string,choose
 }
 function Panel({props,title,lead,children,variant}:{props:PageProps,title:string,lead?:string,children:ReactNode,variant:string}){
  const ref=useRef<HTMLDialogElement>(null),[link,setLink]=useState('')
- const close=()=>props.go('/')
+ const close=()=>variant==='trader' ? (history.state?.from ? history.back() : props.go('/members')) : props.go('/')
  useEffect(()=>{const el=ref.current!;const prior=document.body.style.overflow;el.showModal();document.body.style.overflow='hidden';return()=>{el.close();document.body.style.overflow=prior}},[])
  async function copy(){try{await navigator.clipboard.writeText(location.href);setLink('Local link copied.')}catch{setLink(location.href)}}
  return <><Landing {...props}/><dialog ref={ref} aria-labelledby="pub-title" className={'pub-dialog '+variant} onKeyDownCapture={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}}} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}}>
  <main className="pub"><header className="pub-head"><div>{variant==='shop'&&<small>THE ROTFINDERS STORE</small>}<h1 id="pub-title">{title}</h1>{lead&&<p>{lead}</p>}</div><div>
- {variant!=='event'&&<button onClick={copy} aria-label="Copy local link">↗</button>}<button aria-label="Close" onClick={close}>×</button></div></header>
+ {variant!=='event'&&<button onClick={copy} aria-label={variant==='trader'?'Share profile link':'Copy local link'}>↗</button>}<button aria-label="Close" onClick={close}>×</button></div></header>
  {link&&<p role="status">{link}</p>}{children}</main></dialog></>
 }
-function MemberListings({items}:{items:Item[]}) {
-  return <div className="pub-members-list">{items.length ? <PagedRows rows={items} size={6} label="listings">
-    {list => list.map(i => <a key={i.id} href={'/listing/'+i.id}>{i.name} ↗</a>)}
-  </PagedRows> : <small>No active listings.</small>}</div>
-}
 function Members({props}:{props:PageProps}) {
-  const [q, query] = useState(''), [filters, setFilters] = useState<string[]>([]), [selected, select] = useState('')
+  const [restored] = useState<{ q: string; filters: string[]; page: number; member: string } | undefined>(() => history.state?.discovery)
+  const [q, query] = useState(restored?.q ?? ''), [filters, setFilters] = useState<string[]>(restored?.filters ?? [])
+  const selectedLink = useRef<HTMLAnchorElement>(null)
+  useEffect(() => { selectedLink.current?.focus() }, [])
   const roster = usePublicRoster()
   const listings = useMemo(() => activeListings(props.state.items), [props.state.items])
   const search = q.trim().toLowerCase()
@@ -88,20 +89,55 @@ function Members({props}:{props:PageProps}) {
       return m.tags.includes(f)
     })
   }), [roster, listings, search, filters])
-  return <Panel props={props} title="Members" variant="directory" lead="Browse the fictional trading community. Select a member to see their listings.">
+  return <Panel props={props} title="Members" variant="directory" lead="Browse the fictional trading community. Select a member to see their profile.">
     <div className="pub-search"><input aria-label="Search members" type="search" value={q} placeholder="Search members by name" onChange={e => query(e.target.value)}/></div>
     <div className="pub-chips">{['Staff','Middlemen','TRX','YGG','VBJ','CLUB','Has listings','STB','Go Up'].map(f => <button key={f} aria-pressed={filters.includes(f)} onClick={() => setFilters(prev => prev.includes(f) ? prev.filter(v => v !== f) : [...prev,f])}>{f}</button>)}</div>
-    <PagedRows key={JSON.stringify([search, filters])} rows={rows} label="members">{visible => <div className="pub-member-grid">{visible.map(m => {
+    <PagedRows key={JSON.stringify([search, filters])} rows={rows} label="members" size={directoryPageSize}
+      initialPage={restored?.q === q && restored.filters === filters ? restored.page : 1}>{(visible, start) => <div className="pub-member-grid">{visible.map(m => {
       const items = listings.get(m.id) ?? []
-      return <article key={m.id}><button onClick={() => select(selected === m.id ? '' : m.id)} aria-expanded={selected === m.id}>
+      return <article key={m.id}><a href={sellerPath(m.id)} aria-label={'View ' + m.name + '’s profile'} ref={m.id === restored?.member ? selectedLink : undefined}
+        onClick={() => history.replaceState({ ...history.state, discovery: { q, filters, page: start / directoryPageSize + 1, member: m.id } }, '')}>
         <ProfileAvatar name={m.id}/><span className="pub-member-copy"><strong>{m.name}</strong><small>{items.length} {items.length === 1 ? 'listing' : 'listings'}{m.tags.length > 0 && ' · ' + m.tags.join(' · ')}</small></span>
-      </button>{selected === m.id && <MemberListings items={items}/>}</article>
+      </a></article>
     })}</div>}</PagedRows>
     {!rows.length && <div className="pub-empty">No matching members. <button onClick={() => { query(''); setFilters([]) }}>Clear filters</button></div>}
     {props.state.role === 'guest' && <a href="/account?next=/members">Choose a demo account to message members</a>}
   </Panel>
 }
-const money = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:0, maximumFractionDigits:2})
+function SellerProfile({ props, id }: { props: PageProps; id: string }) {
+  // Discovery preferences govern the directory. Public listings and their seller attribution remain reachable.
+  const roster = usePublicRoster(true)
+  const member = roster.find(row => row.id === id)
+  const listings = useMemo(() => props.state.items.filter(i => i.owner === id && i.status === 'listed')
+    .sort((a, b) => (b.postedAt || '').localeCompare(a.postedAt || '')), [props.state.items, id])
+  const sales = useMemo(() => props.state.sales.filter(sale => sale.owner === id).sort((a,b) => b.date.localeCompare(a.date)), [props.state.sales, id])
+  const soldItems = useMemo(() => new Map(props.state.items.map(i => [i.id, i])), [props.state.items])
+  if (!member && !listings.length && !sales.length) return <Panel props={props} title="Profile unavailable" variant="trader"><a href="/members">Browse members</a></Panel>
+  const following = props.state.following[props.state.role]?.includes(id) ?? false
+  return <Panel props={props} title="Seller Profile" variant="trader">
+    <section className="trader-id"><ProfileAvatar name={id} size={70}/>
+      <div><h2>{member?.name || id}</h2><small>@{id} · Demo member</small>
+        {!!member?.tags.length && <p>{member.tags.join(' · ')}</p>}</div>
+      {props.state.role !== id && <button aria-pressed={following} onClick={() => toggle(props, 'following', id)}>{following ? 'Following' : 'Follow'}</button>}
+    </section>
+    <section className="trader-about"><h3>About me</h3><p>{member?.bio || 'No seller bio yet.'}</p></section>
+    <p className="trader-summary"><b>{formatNumber.format(sales.length)}</b> completed sales · <b>{formatNumber.format(listings.length)}</b> active listings</p>
+    <section aria-label="Active Listings" className="trader-section"><h2>Active Listings</h2>
+      {listings.length ? <PagedRows rows={listings} size={6} label="listings">{slice => slice.map(item => <a className="trader-row" key={item.id} href={'/listing/'+encodeURIComponent(item.id)}>
+        <Art art={item} decorative/><span><small>{item.game === 'stb' ? 'STB' : 'Go Up'} · {item.mutation}</small><strong>{item.name}</strong><small>LVL {item.level} · {formatIncome(item.income)}</small></span>
+        <b>{item.mode === 'trade' ? 'Trade' : money(item.price)}</b></a>)}</PagedRows> : <p>No active listings.</p>}
+    </section>
+    <section aria-label="Recent sales" className="trader-section"><h2>Recent sales</h2>
+      {sales.length ? <PagedRows rows={sales} size={6} label="sales">{slice => slice.map(sale => {
+        const item = soldItems.get(sale.itemId)
+        if (!item) return <div className="trader-row" key={sale.id}><span>Sale · {sale.date.slice(0,10)}</span><b>{money(sale.price)}</b></div>
+        return <a className="trader-row" key={sale.id} href={'/sold/'+item.game+'?comp='+encodeURIComponent(sale.id)}>
+          <Art art={item} decorative/><span><small>{sale.verified ? 'Verified' : 'User-Reported'} · {sale.date.slice(0,10)}</small><strong>{item.name}</strong><small>{sale.kind === 'single' ? 'Single item' : sale.kind === 'base' ? 'Full base' : 'Bundle'}</small></span><b>{money(sale.price)}</b></a>
+      })}</PagedRows> : <p>No completed sales.</p>}
+    </section>
+  </Panel>
+}
+const rankMoney = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:0, maximumFractionDigits:2})
 function Leaderboard({props}:{props:PageProps}) {
   const defaults = new URLSearchParams(props.path.split('?')[1])
   const [tab,setTab] = useState(defaults.get('tab') === 'founders' ? 'Founders' : defaults.get('tab') === 'boosters' ? 'Boosters' : 'Traders')
@@ -113,7 +149,7 @@ function Leaderboard({props}:{props:PageProps}) {
     <Tabs label="Leaderboard category" choices={['Traders','Invites','🔥 Flames & Skulls','Founders','Boosters']} value={tab} choose={setTab}/>
     {tab === 'Traders' && <div className="pub-rank-filters"><Tabs label="Period" choices={['This week','All time']} value={span} choose={setSpan}/><Tabs label="Ranking" choices={['Money traded','Number of trades']} value={by} choose={setBy}/></div>}
     <PagedRows key={tab+span+by} rows={rank} label="ranked members">{(visible, start) => <div className="pub-ranked">
-      <div className="pub-ranking-label"><span>Rank / Member</span><span>{metric}</span></div>{visible.map((m,i) => <div className="pub-rank-row" key={m.id}><b>#{formatNumber.format(start+i+1)}</b><ProfileAvatar name={m.id}/><strong>{m.name}</strong><b>{tab === 'Traders' && by === 'Money traded' ? money.format(m.total) : formatNumber.format(m.total)}</b></div>)}
+      <div className="pub-ranking-label"><span>Rank / Member</span><span>{metric}</span></div>{visible.map((m,i) => <div className="pub-rank-row" key={m.id}><b>#{formatNumber.format(start+i+1)}</b><ProfileAvatar name={m.id}/><strong>{m.name}</strong><b>{tab === 'Traders' && by === 'Money traded' ? rankMoney.format(m.total) : formatNumber.format(m.total)}</b></div>)}
       {!rank.length && <p className="pub-empty">No qualifying activity for this ranking.</p>}
     </div>}</PagedRows>
   </Panel>
@@ -193,6 +229,11 @@ export default function Public(props:PageProps){
  const article=informationPage(base)
  if(article)return article
  if(base==='/members')return <Members props={props}/>
+ if(base.startsWith('/seller/')) {
+   let id = ''
+   try { id = decodeURIComponent(base.slice('/seller/'.length)) } catch { /* Invalid profile links use the unavailable state. */ }
+   return <SellerProfile props={props} id={id}/>
+ }
  if(base==='/leaderboard')return <Leaderboard props={props}/>
  if(base.startsWith('/shop'))return <Shop props={props} tab={base.split('/')[2]||'memberships'}/>
  if(base==='/middleman')return <Middleman props={props}/>

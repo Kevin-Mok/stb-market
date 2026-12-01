@@ -1,3 +1,4 @@
+import { sellerPath } from './memberDirectory'
 import { ListingViews } from './ListingViews'
 import { ProfileAvatar } from './ProfileAvatar'
 import { catalogOptions, listingKinds } from './catalogOptions'
@@ -5,29 +6,13 @@ import { Fragment, useEffect, useRef, useMemo, useState, type FormEvent, type Mo
 import type { Game, Item, PageProps } from './store'
 import { Art, artUrl } from './art'
 import { emptyFilters, selectListings, type Filters } from './marketFilters'
-import {games,money,active,Empty,Modal,Pick,ItemCard} from './MarketUI'
+import {games,money,active,Empty,Modal,Pick,ItemCard,toggle} from './MarketUI'
 import Comps from './SoldComps'
 import './market.css'
 
 import { formatIncome as income } from './income'
 const wishKey = (game: Game, name: string) => game + '|' + name.trim().toLowerCase()
 type Props = PageProps
-type ListKind = 'saved' | 'following' | 'wishes'
-
-function toggle(props: Props, kind: ListKind, value: string) {
-  if (props.state.role === 'guest') return props.go('/account?next=' + encodeURIComponent(props.path))
-  props.update((s) => {
-    if (s.role === 'guest') return s
-    const previous = s[kind][s.role] ?? []
-    return {
-      ...s,
-      [kind]: {
-        ...s[kind],
-        [s.role]: previous.includes(value) ? previous.filter((v) => v !== value) : [...previous, value],
-      },
-    }
-  })
-}
 function Available({ slot, open }: { slot: number; open: () => void }) {
   const top = slot < 3
   return (
@@ -667,11 +652,10 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
         </div>
       </div>
       <div className="mk-sold-by">
-        <ProfileAvatar name={item.owner} />
-        <div>
-          <small>SOLD BY</small>
-          <strong>{item.owner}</strong>
-        </div>
+        <a className="mk-seller-link profile-identity" href={sellerPath(item.owner)} aria-label={'View ' + item.owner + '’s profile'}>
+          <ProfileAvatar name={item.owner} />
+          <span><small>SOLD BY</small><strong>{item.owner}</strong></span>
+        </a>
         <button onClick={() => toggle(props, 'following', item.owner)}>
           {followed ? 'Unfollow seller' : 'Follow seller'}
         </button>
@@ -833,7 +817,7 @@ export default function Market(props: Props) {
     go('/listing/' + i.id)
   }
   const close = () => {
-    if (origin.current) history.back()
+    if (origin.current || history.state?.from?.startsWith('/seller/')) history.back()
     else go('/market/' + (item?.game ?? game))
   }
   return (

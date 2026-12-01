@@ -1,11 +1,29 @@
 import { ProfileAvatar } from './ProfileAvatar'
 import { useEffect, useRef, type ReactNode } from 'react'
-import type { Item } from './store'
+import { sellerPath } from './memberDirectory'
+import type { Item, PageProps } from './store'
 import { Art } from './art'
 import { formatIncome as income } from './income'
 export const games = { stb: 'Steal the Brainrot', 'go-up': 'Go Up' }
 export const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 export const active = (current: boolean) => (current ? 'is-active' : '')
+type ListKind = 'saved' | 'following' | 'wishes'
+
+export function toggle(props: PageProps, kind: ListKind, value: string) {
+  if (props.state.role === 'guest') return props.go('/account?next=' + encodeURIComponent(props.path))
+  props.update((s) => {
+    if (s.role === 'guest') return s
+    const previous = s[kind][s.role] ?? []
+    return {
+      ...s,
+      [kind]: {
+        ...s[kind],
+        [s.role]: previous.includes(value) ? previous.filter((v) => v !== value) : [...previous, value],
+      },
+    }
+  })
+}
+
 export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mk-empty">
@@ -76,13 +94,13 @@ export function ItemCard({ item, open, featured = false }: { item: Item; open: (
           <b>{income(item.income)}</b>
           <strong>{item.mode === 'trade' ? 'Trade only' : money(item.price)}</strong>
         </div>
-        <div className="mk-card-foot">
-          <span className="profile-identity"><ProfileAvatar name={item.owner} size={24} />{item.owner}</span>
-          <small>
-            {item.mode === 'auction' ? 'Auction' : item.mode === 'trade' ? 'Open to trades' : 'Buy now'}
-          </small>
-        </div>
       </button>
+      <div className="mk-card-foot">
+        <span><a className="mk-seller-link profile-identity" href={sellerPath(item.owner)} aria-label={'View ' + item.owner + '’s profile'}>
+          <ProfileAvatar name={item.owner} size={24} />{item.owner}
+        </a></span>
+        <small>{item.mode === 'auction' ? 'Auction' : item.mode === 'trade' ? 'Open to trades' : 'Buy now'}</small>
+      </div>
     </article>
   )
 }

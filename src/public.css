@@ -24,10 +24,9 @@
 .pub-search input {width:100%;background:#101219;border-color:#343b48}
 .pub-member-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0}
 .pub-member-grid article,.pub-ranked,.pub-offer,.pub-feature>div,.pub-advent aside,.pub-advent section,.pub-box {border:1px solid var(--pu-line);background:var(--pu-surface);border-radius:14px}
-.pub-member-grid article>button {display:flex;align-items:center;text-align:left;gap:8px;border:0;background:transparent;padding:11px;width:100%}
+.pub-member-grid article>a {display:flex;align-items:center;text-align:left;gap:8px;border:0;background:transparent;padding:11px;width:100%}
 .pub-member-grid strong,.pub-member-grid small,.pub-members-list a {display:block}
-.pub-member-grid article>button>b {margin-left:auto}
-.pub-members-list {padding:8px}
+.pub-member-grid article>a {color:inherit;text-decoration:none;border-radius:inherit}
 .pub-empty {text-align:center;border:1px dashed #474d60;padding:30px;color:var(--pu-muted);border-radius:12px}
 .pub-rank-filters {gap:6px;flex-wrap:wrap}
 .pub-rank-filters .pub-tabs button {font-size:12px;padding:6px 10px}
@@ -82,8 +81,17 @@
 .pub-result-bar button:disabled {opacity:.4;cursor:default}.pub-result-bar input {width:4ch;min-width:42px;padding:4px 2px;text-align:center;appearance:textfield}
 .pub-result-bar input::-webkit-inner-spin-button {appearance:none}
 .pub-member-grid {align-items:start}.pub-member-copy,.pub-rank-row strong,.pub-winner b {min-width:0;overflow-wrap:anywhere}
-.pub-member-grid article>button:hover,.pub-member-grid article>button[aria-expanded=true] {background:#283345}
-.pub-members-list {border-top:1px solid var(--pu-line)}.pub-members-list a {padding:5px 2px;overflow-wrap:anywhere}
-.pub-members-list .pub-result-bar {margin:0 0 6px}.pub-members-list .pub-result-bar nav {flex-wrap:wrap}
+.pub-member-grid article>a:hover {background:#283345}
 .pub-rank-row>b:first-child {width:4ch;min-width:max-content}.pub-rank-row>b:last-child {white-space:nowrap}
 .pub-empty button {margin:4px}.pub-communities .pub-result-bar {margin-block:14px}
+
+.pub-dialog.trader {width:min(94vw,760px)}
+.trader-id {display:flex;align-items:center;gap:14px;padding:15px 0;overflow-wrap:anywhere}
+.trader-id>div {min-width:0}.trader-id button {margin-left:auto}.trader-id p {font-size:12px;margin-top:3px}
+.trader-about {padding:8px 0 12px;overflow-wrap:anywhere}.trader-about h3 {text-transform:uppercase;letter-spacing:.08em;font-size:11px;margin-bottom:4px}
+.pub .trader-summary {padding:10px 0;border-block:1px solid var(--pu-line);color:var(--pu-muted)}.trader-summary b {color:#f4f5fa}
+.trader-section {margin-top:22px}.trader-section h2 {font-size:18px}.trader-section>p {margin-top:7px}
+.pub .trader-row {display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--pu-line);text-decoration:none;color:inherit}
+.trader-row>.item-art {width:54px;height:54px;flex:none;border-radius:8px;background:#212632}
+.trader-row>span {min-width:0;overflow-wrap:anywhere}.trader-row :is(small,strong) {display:block}.trader-row>b {margin-left:auto;white-space:nowrap}.trader-row:hover strong {text-decoration:underline}
+@media(max-width:600px){.pub-dialog.trader {width:calc(100vw - 36px)}.trader-row {font-size:13px}}

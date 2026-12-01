@@ -1,0 +1,16 @@
+# Marketplace interactions
+
+This release follows how a visitor moves from a Brainrot listing to its seller, price history or share card. It also restores the seasonal prize list and the reactions visible on featured listings. Each working feature ships separately on the production branch.
+
+## Reference and acceptance
+
+- Open a seller from the member directory, an ordinary listing card or a listing detail. Follow the seller, browse their active stock and open a completed sale. Use the existing fictional community and 1080-pixel game portraits.
+- Open a listing’s Discord card and switch between the 1080 × 1350 single post and 1080 × 1080 collage. Save the composed image and keep the standalone illustration available.
+- For a single sold comp, calculate the median of the matching active asking prices. For a bundle or full base, show the group total and its contents without pricing it as an individual item.
+- Show the first four Day 1 prizes on the home page. Open the calendar, expand the remaining prizes and return. Future doors retain their locked response.
+- Surface Fire and Skull reactions on occupied featured cards. Let a guest dismiss the sign-in prompt or choose a demo account. Keep signed-in reactions isolated by fictional account and listing.
+- Verify the primary controls by keyboard and touch, check the published commit on Vercel, and exercise the production routes in Chrome.
+
+## Release evidence
+
+- Seller profiles now open from directory rows, market cards and listing details. The desktop and mobile Chrome replays covered keyboard focus, return navigation and original 1080px portraits. The production build and ten unit suites passed.

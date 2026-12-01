@@ -111,7 +111,7 @@ function App() {
   const go = useCallback((to: string) => {
     if (!to.startsWith('/') || new URL(to, location.origin).origin !== location.origin) return
     scroll.current.set(url(), window.scrollY)
-    history.pushState(null, '', to)
+    history.pushState({ from: url() }, '', to)
     setPath(url())
     window.scrollTo(0, 0)
   }, [])

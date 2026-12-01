@@ -47,6 +47,7 @@ function CompsView({ props, game, open, paid }: CompsProps & { paid: boolean }) 
   }
   function closeComp() {
     if (history.state?.compDepth) history.go(-history.state.compDepth)
+    else if (history.state?.from?.startsWith('/seller/')) history.back()
     else go('/sold/' + game)
   }
   const gameSales = useMemo(() => state.sales.flatMap(sale => {
