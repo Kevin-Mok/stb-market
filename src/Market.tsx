@@ -1,3 +1,4 @@
+import { ListingViews } from './ListingViews'
 import { ProfileAvatar } from './ProfileAvatar'
 import { catalogOptions, listingKinds } from './catalogOptions'
 import { Fragment, useEffect, useRef, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
@@ -565,6 +566,7 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
               ))}
             </div>
           )}
+          <ListingViews key={item.id} id={item.id} />
           <small className="mk-detail-caption">
             {games[item.game]} · {item.mutation}
           </small>

@@ -24,3 +24,5 @@ The opening build had 303 active Steal the Brainrot listings, 18 Go Up listings,
 - Member directory. All 5,000 handles are unique. Search and tag filters work across the full roster, and pagination limits the number of portraits rendered. Desktop and mobile checks cover avatar loading, the directory, and weekly and all-time rankings.
 
 - Active markets. The two boards contain 3,903 STB and 2,418 Go Up listings. The market replay passed 154 checks. Compact saves preserve edits and deletions, and an older saved collection opens the newly added market at its current date.
+
+- Listing views. Like the reference, the detail shows a total and a daily count below the artwork. Actual local opens drive both. Chrome verified reloads, simultaneous tabs and per-listing isolation at 1440 and 390 pixels; the unit check covers a new calendar day.
