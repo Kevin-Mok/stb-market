@@ -30,3 +30,9 @@ This release follows how a visitor moves from a Brainrot listing to its seller, 
 - The home Create a Listing action asks which game to list for. The chosen game survives account selection into inventory. The original mobile navigation shortcut enters STB directly. Chrome verified keyboard cancellation, focus restoration, both games and 1080px picker art.
 
 - Christmas Cannelloni Dragoni, Aqua Marionarch and Gothic Sunculus Ferris use their matching restored prize variants throughout normal catalog views and share cards. Each previously selected its base image. All three mappings and their base fallbacks now pass the catalog regression.
+
+## Five-minute reference sprint
+
+Compare the home page, community directory, search and Discover controls with the public RotFinders interface. Ship each verified interaction independently.
+
+- Home and directory cards open the two community invitations published by RotFinders. Chrome checked both exact destinations at 1440px and 390px; the build and 13 test files passed.

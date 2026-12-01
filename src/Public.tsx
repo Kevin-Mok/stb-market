@@ -9,6 +9,7 @@ import {goldPreview,prefix,rainbowMobytron} from './store'
 import {Art} from './art'
 import Landing from './Landing'
 import { informationLinks, informationPage } from './InformationPages'
+import { communityServers } from './communityServers'
 import {DayOneRoster} from './DayOnePrizes'
 import './public.css'
 
@@ -235,7 +236,7 @@ function MiddlemenList() {
 function Community({props}:{props:PageProps}){
  const [tab,choose]=useState('Discords')
  return <main className="pub pub-communities"><a href="/">← Back to RotFinders</a><h1>Discords &amp; Middlemen</h1><Tabs label="Community section" choices={['Discords','Middlemen']} value={tab} choose={choose}/>
- {tab==='Discords'?<div className="pub-offer-grid">{['TRX','YGG'].map(t=><article key={t} className="pub-box"><div className={'pub-banner '+t}>{t}</div><h2>{t}</h2><p>Trading and middleman services.</p><a href="/middleman">Prepare a ticket →</a></article>)}</div>:<MiddlemenList/>}
+ {tab==='Discords'?<div className="pub-offer-grid">{communityServers.map(({name, description, invite})=><article key={name} className="pub-box"><div aria-hidden="true" className={'pub-banner '+name}>{name}</div><h2>{name}</h2><p>{description}</p><a href={invite} target="_blank" rel="noopener noreferrer">Join {name} Discord ↗</a></article>)}</div>:<MiddlemenList/>}
  <details className="pub-box"><summary>How to trade safely with a middleman</summary><p>Use a verified middleman. Review both sides of the trade before preparing your ticket.</p><a href="/middleman">Middleman Ticket Builder</a></details><a href="/members">Browse all members →</a></main>
 }
 const faqGroups=[

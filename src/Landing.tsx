@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useId } from 'react'
 import { Brand, Wordmark } from './Brand'
+import { communityServers } from './communityServers'
 import { DayOnePreview } from './DayOnePrizes'
 import { formatIncome } from './income'
 import { Art } from './art'
@@ -380,12 +381,12 @@ export default function Landing({ state, go }: PageProps) {
         <small>JOIN THE COMMUNITY</small>
         <h2>Our Trusted Discords</h2>
         <div>
-          {['TRX', 'YGG'].map((n, i) => (
-            <article key={n}>
-              <strong>{n}</strong>
-              <h3>{n}</h3>
-              <p>{i ? 'Trading, middleman services and base painting.' : 'Safe trading and community support.'}</p>
-              <a href="/communities">Explore community ↗</a>
+          {communityServers.map(({name, description, invite}) => (
+            <article key={name}>
+              <strong aria-hidden="true">{name}</strong>
+              <h3>{name}</h3>
+              <p>{description}</p>
+              <a href={invite} target="_blank" rel="noopener noreferrer">Join {name} Discord ↗</a>
             </article>
           ))}
         </div>

@@ -13,6 +13,12 @@ try{
   const visit=path=>p.goto(new URL(path,base).href)
   await visit('/')
   await p.getByRole('button',{name:'Explore as a guest',exact:true}).click()
+  const invitations = ['https://discord.gg/trxfn','https://discord.gg/yggmp']
+  const destinations = scope => p.locator(scope+' a[target="_blank"][rel~="noopener"]').evaluateAll(links=>links.map(link=>link.href))
+  assert.deepEqual(await destinations('.home-community'),invitations)
+  await visit('/communities')
+  assert.deepEqual(await destinations('.pub-communities'),invitations)
+  await visit('/')
   const chooser=p.getByRole('group',{name:'Game marketplaces'})
   await chooser.getByRole('button',{name:/GoUp for Brainrots/}).click()
   assert.equal(await chooser.getByRole('button',{name:/GoUp for Brainrots/}).getAttribute('aria-pressed'),'true')
