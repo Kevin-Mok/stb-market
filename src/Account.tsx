@@ -1,3 +1,4 @@
+import { ProfileAvatar } from './ProfileAvatar'
 import { useState } from 'react'
 import type { PageProps, Role } from './store'
 export function Account({ state, update, go, reset }: { reset: () => void } & PageProps) {
@@ -25,7 +26,9 @@ export function Account({ state, update, go, reset }: { reset: () => void } & Pa
         <p>Current session · {state.role}</p>
         {(['buyer', 'seller', 'guest'] as Role[]).map((r) => (
           <button className="session-choice" key={r} onClick={() => enter(r)}>
-            {r === 'guest' ? 'Explore as a guest' : 'Continue as demo ' + r}
+            {r === 'guest' ? 'Explore as a guest' : (
+              <span className="profile-identity"><ProfileAvatar name={r} size={30} />Continue as demo {r}</span>
+            )}
             <span>→</span>
           </button>
         ))}

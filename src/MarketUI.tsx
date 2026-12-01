@@ -1,3 +1,4 @@
+import { ProfileAvatar } from './ProfileAvatar'
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { Item } from './store'
 import { Art } from './art'
@@ -76,7 +77,7 @@ export function ItemCard({ item, open, featured = false }: { item: Item; open: (
           <strong>{item.mode === 'trade' ? 'Trade only' : money(item.price)}</strong>
         </div>
         <div className="mk-card-foot">
-          <span>{item.owner}</span>
+          <span className="profile-identity"><ProfileAvatar name={item.owner} size={24} />{item.owner}</span>
           <small>
             {item.mode === 'auction' ? 'Auction' : item.mode === 'trade' ? 'Open to trades' : 'Buy now'}
           </small>

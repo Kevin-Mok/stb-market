@@ -1,3 +1,4 @@
+import { ProfileAvatar } from './ProfileAvatar'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import type {PageProps} from './store'
 import {goldPreview,prefix,rainbowMobytron} from './store'
@@ -39,7 +40,7 @@ function Members({props}:{props:PageProps}){
  const rows=records.filter(m=>m.name.toLowerCase().includes(q.trim().toLowerCase())&&filters.every(f=>f==='Has listings'?m.items.length:f==='STB'||f==='Go Up'?m.items.some(i=>i.game===(f==='STB'?'stb':'go-up')):m.tags.includes(f)))
  return <Panel props={props} title="Members" variant="directory" lead="Find a player and browse their listings."><div className="pub-search"><input aria-label="Search members" type="search" value={q} placeholder="Search members by name" onChange={e=>query(e.target.value)}/></div>
  <div className="pub-chips">{['Staff','Middlemen','TRX','YGG','VBJ','CLUB','Has listings','STB','Go Up'].map(f=><button key={f} aria-pressed={filters.includes(f)} onClick={()=>setFilters(prev=>prev.includes(f)?prev.filter(v=>v!==f):[...prev,f])}>{f}</button>)}</div>
- <div className="pub-member-grid">{rows.map(m=><article key={m.id}><button onClick={()=>select(selected===m.id?'':m.id)} aria-expanded={selected===m.id}><span className="pub-avatar">{m.name.slice(0,2).toUpperCase()}</span><span><strong>{m.name}</strong><small>{m.tags.join(' · ')}</small></span><b>{m.items.length}</b></button>
+ <div className="pub-member-grid">{rows.map(m=><article key={m.id}><button onClick={()=>select(selected===m.id?'':m.id)} aria-expanded={selected===m.id}><ProfileAvatar name={m.id} /><span><strong>{m.name}</strong><small>{m.tags.join(' · ')}</small></span><b>{m.items.length}</b></button>
  {selected===m.id&&<div className="pub-members-list">{m.items.length?m.items.map(i=><a key={i.id} href={'/listing/'+i.id}>{i.name} ↗</a>):<small>No active listings.</small>}</div>}</article>)}</div>
  {!rows.length&&<div className="pub-empty">No matching members.</div>}
  {props.state.role==='guest'&&<a href="/account?next=/members">Choose a demo account to message members</a>}</Panel>
@@ -54,7 +55,7 @@ function Leaderboard({props}:{props:PageProps}){
  }).sort((a,b)=>tab==='Founders'?a.total-b.total:b.total-a.total)
  return <Panel props={props} title="Leaderboard" variant="ranks"><Tabs label="Leaderboard category" choices={['Traders','Invites','🔥 Flames & Skulls','Founders','Boosters']} value={tab} choose={setTab}/>
  {tab==='Traders'&&<div className="pub-rank-filters"><Tabs label="Period" choices={['This week','All time']} value={span} choose={setSpan}/><Tabs label="Ranking" choices={['Money traded','Number of trades']} value={by} choose={setBy}/></div>}
- <div className="pub-ranked"><div className="pub-ranking-label"><span>RANK / MEMBER</span><span>{tab==='Traders'?by:tab}</span></div>{rank.map((m,i)=><div className="pub-rank-row" key={m.id}><b>#{i+1}</b><span className="pub-avatar">{m.name.slice(0,2).toUpperCase()}</span><strong>{m.name}</strong><b>{tab==='Traders'&&by==='Money traded'?'$':''}{m.total}</b></div>)}</div></Panel>
+ <div className="pub-ranked"><div className="pub-ranking-label"><span>RANK / MEMBER</span><span>{tab==='Traders'?by:tab}</span></div>{rank.map((m,i)=><div className="pub-rank-row" key={m.id}><b>#{i+1}</b><ProfileAvatar name={m.id} /><strong>{m.name}</strong><b>{tab==='Traders'&&by==='Money traded'?'$':''}{m.total}</b></div>)}</div></Panel>
 }
 const shopTabs=[['Memberships','Silver & Gold seller plans','memberships'],['Support RotFinders','RotBooster & RotFounder','supporters'],['Listing Upgrades','Bumps, extensions & extra slots','upgrades'],['Featured Spots','Pin a listing to the top','featured']]
 type Offer={title:string,price:string,period:string,points:string[],action:string,gift?:boolean}

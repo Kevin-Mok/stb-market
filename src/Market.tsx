@@ -1,3 +1,4 @@
+import { ProfileAvatar } from './ProfileAvatar'
 import { catalogOptions, listingKinds } from './catalogOptions'
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import type { Game, Item, PageProps } from './store'
@@ -662,6 +663,7 @@ function Detail({ props, item, close }: { props: Props; item: Item; close: () =>
         </div>
       </div>
       <div className="mk-sold-by">
+        <ProfileAvatar name={item.owner} />
         <div>
           <small>SOLD BY</small>
           <strong>{item.owner}</strong>

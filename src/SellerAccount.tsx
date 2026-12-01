@@ -1,3 +1,4 @@
+import { ProfileAvatar } from './ProfileAvatar'
 import { useState } from 'react';
 import type { PageProps } from './store';
 import { Dialog, Empty, Tabs } from './SellerUI';
@@ -37,7 +38,7 @@ function Settings({state}:PageProps) {
     if(name==='Messages · In app')save({...form,alerts:next[name]})
   }
   return <><h1>Settings &amp; Profile</h1>
-    <section className="sd-panel"><h2>Account</h2><div className="ap-row"><div><b>Discord account</b><p>Demo {state.role}</p></div>
+    <section className="sd-panel"><h2>Account</h2><div className="ap-row"><div className="profile-identity"><ProfileAvatar name={state.role} /><div><b>Discord account</b><p>Demo {state.role}</p></div></div>
       <button onClick={()=>setEditing(!editing)} aria-expanded={editing}>Edit profile</button></div>
       {editing&&<form onSubmit={e=>{e.preventDefault();if(form.display.trim())save({...form,display:form.display.trim()})}}>
         <label>Display name<input required maxLength={40} value={form.display} onChange={e=>{setSaved('');setForm({...form,display:e.target.value})}}/></label>
@@ -53,7 +54,7 @@ function Settings({state}:PageProps) {
       <small>Discord choices are recorded in this local profile.</small></details></section>
     <section className="sd-panel"><h2>Achievements</h2><label>Profile badge<select value={form.badge} onChange={e=>save({...form,badge:e.target.value})}>{['Collector','Trader','None'].map(b=><option key={b}>{b}</option>)}</select></label></section>
     {saved&&<p role="status">{saved}</p>}{blocked&&<Dialog title="Blocked users" close={()=>setBlocked(false)}><Empty title="No blocked users"/></Dialog>}
-    {preview&&<Dialog title="Profile preview" close={()=>setPreview(false)}><h3>{form.display}</h3><p>{form.bio||'No bio yet.'}</p>{form.badge!=='None'&&<small>{form.badge}</small>}</Dialog>}</>
+    {preview&&<Dialog title="Profile preview" close={()=>setPreview(false)}><h3 className="profile-identity"><ProfileAvatar name={state.role} size={48} />{form.display}</h3><p>{form.bio||'No bio yet.'}</p>{form.badge!=='None'&&<small>{form.badge}</small>}</Dialog>}</>
 }
 function preferenceMap(section:string,role:string):Record<string,boolean> {
   const value=read('rotfinders.demo.'+section+'.'+role)

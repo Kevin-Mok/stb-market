@@ -25,7 +25,6 @@
 .pub-member-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0}
 .pub-member-grid article,.pub-ranked,.pub-offer,.pub-feature>div,.pub-advent aside,.pub-advent section,.pub-box {border:1px solid var(--pu-line);background:var(--pu-surface);border-radius:14px}
 .pub-member-grid article>button {display:flex;align-items:center;text-align:left;gap:8px;border:0;background:transparent;padding:11px;width:100%}
-.pub-avatar {display:inline-grid;place-items:center;height:36px;width:36px;border-radius:50%;background:linear-gradient(135deg,#54718c,#303c50);color:#ebf4f9;flex:none;font-size:12px}
 .pub-member-grid strong,.pub-member-grid small,.pub-members-list a {display:block}
 .pub-member-grid article>button>b {margin-left:auto}
 .pub-members-list {padding:8px}

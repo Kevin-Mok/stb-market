@@ -1,3 +1,4 @@
+import { ProfileAvatar } from './ProfileAvatar'
 import { useState } from 'react'
 import { goldPreview, prefix, type PageProps } from './store'
 
@@ -29,7 +30,7 @@ export function SessionMenu({ state, update, go }: PageProps) {
     <div className="session-menu rf-drop" aria-label="Account shortcuts">
       <div className="session-profile">
         <a href="/dashboard/settings">
-          <i>{state.role === 'seller' ? 'S' : 'B'}</i>
+          <ProfileAvatar name={state.role} size={34} />
           <span>
             <b>My Profile</b>
             <small>Local {state.role}</small>

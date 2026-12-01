@@ -1,3 +1,4 @@
+import { ProfileAvatar } from './ProfileAvatar'
 import { useState, useEffect, useRef } from 'react'
 import { matchesSearch } from './marketFilters'
 import { Brand, Icon } from './Brand'
@@ -160,8 +161,8 @@ export default function Header(props: PageProps) {
             }
           }}
         >
-          <Icon name="login" />
-          <span>
+          {state.role === 'guest' ? <Icon name="login" /> : <ProfileAvatar name={state.role} size={26} />}
+          <span className="account-label">
             {state.role === 'guest'
               ? 'Log in with Discord'
               : state.role === 'buyer'
