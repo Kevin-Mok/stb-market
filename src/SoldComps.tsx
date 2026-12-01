@@ -87,7 +87,7 @@ function CompsView({ props, game, open, paid }: CompsProps & { paid: boolean }) 
     <>
       <label className="mk-field">
         Brainrot
-        <input value={query} onChange={(e) => filter({query:e.target.value})} placeholder="Search by name" />
+        <input type="search" aria-label="Search by Brainrot name" value={query} onChange={(e) => filter({query:e.target.value})} placeholder="Search by name" />
       </label>
       <div className="mk-field">
         Type

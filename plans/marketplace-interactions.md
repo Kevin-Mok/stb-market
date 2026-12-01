@@ -44,3 +44,5 @@ Compare the home page, community directory, search and Discover controls with th
 - Both game markets now show six shortcuts matching the visible reference. Search focuses the current market input, and Sold Comps and listing creation retain the game. Chrome checked STB desktop and Go Up mobile.
 
 - Escape dismisses market search suggestions while retaining the typed query. Verified in Chrome on desktop STB and phone Go Up.
+
+- Sold Comps now exposes a named native search field. Chrome verified that Escape clears its value and retains focus at both widths.
