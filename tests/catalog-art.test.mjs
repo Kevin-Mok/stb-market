@@ -36,6 +36,20 @@ test('recorded mutations use their own files and unrecorded mutations keep the o
   assert.equal(artImages(item, undefined, false)[0].src, '/art/catalog-placeholder.svg')
 })
 
+for (const [name, mutation, variant, base] of [
+  ['Cannelloni Dragoni', 'Christmas', 'stb-m/69/christmas.webp', 'stb/cannelloni-dragoni.webp'],
+  ['Marionarch', 'Aqua', 'stb-m/345/aqua.webp', 'stb/marionarch.webp'],
+  ['Sunculus Ferris', 'Gothic', 'stb-m/296/gothic.webp', 'stb/sunculus-ferris.webp'],
+]) {
+  test(`${mutation} ${name} uses its giveaway render with the base character as fallback`, () => {
+    const item = { game: 'stb', catalogName: name, name: 'My listing', mutation, art: 99 }
+    const expected = ['/art/hd/' + variant, '/art/hd/' + base, '/art/catalog-placeholder.svg']
+    assert.equal(catalogArtUrl('stb', name, mutation), expected[0])
+    assert.deepEqual(artImages(item, undefined, true).map(image => image.src), expected)
+    assert.equal(artImages({ ...item, mutation: 'Default' }, mutation, true)[0].src, expected[0])
+  })
+}
+
 test('legacy nicknames retain an identifiable original subject and unresolved placeholders stay generic', () => {
   const named = { game: 'go-up', name: 'My renamed catch', art: 11 }
   assert.equal(artImages(named, undefined, true)[0].src, '/art/hd/goup/kitsune.webp')
