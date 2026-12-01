@@ -1,9 +1,10 @@
 // Restore a local catalog using the pinned Ubuntu Real-ESRGAN release and ImageMagick with WebP support.
 import assert from 'node:assert/strict'
+import { refineBatch } from './refine-catalog-art.mjs'
 import { sourcePixelSize } from './art-grid.mjs'
 import { execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, rename, rm } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,9 +19,9 @@ if (!cache || !install) throw new Error('Usage: node scripts/upscale-catalog-art
 const output = fileURLToPath(new URL('../public/art/hd/', import.meta.url))
 const engine = resolve(install)
 const model = 'realesrgan-x4plus-anime'
-// These lossless encodings preserve every decoded pixel and pass the publication content scan.
+// Keep the catalog’s lossless delivery format for these catalog assets.
 const losslessRenders = new Set([
-  'goup/astropo-rospo.webp', 'goup/pandanini-cloudini.webp', 'stb/la-superior-combinacion.webp',
+  'goup-m/184/rainbow.webp', 'goup/astropo-rospo.webp', 'goup/pandanini-cloudini.webp', 'stb/la-superior-combinacion.webp',
 ])
 const executable = join(engine, 'realesrgan-ncnn-vulkan')
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -30,6 +31,8 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 for (const [file, hash] of [
   ['realesrgan-ncnn-vulkan', '22c2296a39b40cc43ac92615c827ab6d4b60b7142e8cee59f718e3f8e2cdbda9'],
   ['models/' + model + '.bin', 'fe01c269cfd10cdef8e018ab66ebe750cf79c7af4d1f9c16c737e1295229bacc'],
+  ['models/realesr-animevideov3-x4.bin', '548a36f9c3f4ab8da56cd3b13badf23968bee207b396dad14d04b830e5f2ab2d'],
+  ['models/realesr-animevideov3-x4.param', '850a248e7c14c27e5bd8cf7265113a9441036a7db63963bb8aa5169d788a435e'],
   ['models/' + model + '.param', '2b8fb6e0ae4d2d85704ca08c119a2f5ea40add4f2ecd512eb7f4cd44b6127ed4'],
 ]) assert.equal(sha256(await readFile(join(engine, file))), hash, 'Unexpected Real-ESRGAN dependency: ' + file)
 
@@ -50,6 +53,9 @@ try { await run(converter, ['-version']) }
 catch (error) { if (error.code !== 'ENOENT') throw error; converter = 'convert' }
 const convert = args => run(converter, ['-limit', 'thread', '1', ...args])
 const resize = ['-filter', 'Lanczos', '-resize', '1080x1080']
+
+const infer = (input, restored, network) => run(executable, ['-i', input, '-o', restored,
+  '-m', join(engine, 'models'), '-n', network, '-g', '0', '-s', '4', '-t', '128', '-j', '1:1:2', '-f', 'png'])
 
 async function restoreBatch(rows, stage) {
   const input = join(stage, 'input'), restored = join(stage, 'restored')
@@ -79,49 +85,55 @@ async function restoreBatch(rows, stage) {
     await convert([native, '-channel', 'RGBA', '-blur', '0x3', '+channel', '-alpha', 'off',
       native, '-compose', 'Over', '-composite', '-alpha', 'off', '-depth', '8', 'PNG24:' + join(input, index + '.png')])
   }
-  await run(executable, ['-i', input, '-o', restored, '-m', join(engine, 'models'), '-n', model,
-    '-g', '0', '-s', '4', '-t', '128', '-j', '1:1:2', '-f', 'png'])
+  await infer(input, restored, model)
+  const intermediate = []
   for (const [index, row] of rows.entries()) {
     const file = index + '.png'
     const target = join(output, row.relativePath)
-    const temp = target + '.' + randomUUID() + '.webp'
-    const result = losslessRenders.has(row.relativePath) ? temp + '.lossless.webp' : temp
-    await mkdir(dirname(target), {recursive:true})
-    try {
-      const width = widths[index]
-      const mask = keepOpacity[index] ? [resolve(cache, row.relativePath), '-alpha', 'extract', ...resize] : [
-        join(input, index + '-alpha.png'), '-channel', 'R', '-separate', '+channel', ...resize,
-        '(', join(restored, index + '-alpha.png'), '-colorspace', 'gray', ...resize, ')',
-        '-define', 'compose:args=62,38', '-compose', 'Blend', '-composite', '-level', '1%,99%',
-      ]
-      // Use the restored high-frequency detail and anchor the broad shading to the original.
-      await convert([join(input, file), '-write', 'mpr:source', '+delete',
-        join(restored, file), '-write', 'mpr:detail', '+delete',
-        'mpr:source', ...resize, '(', 'mpr:detail', ...resize, ')',
-        '-define', 'compose:args=82,18', '-compose', 'Blend', '-composite',
-        '(', '(', 'mpr:source', '-blur', '0x1.2', ')',
-        '(', 'mpr:detail', '-filter', 'Lanczos', '-resize', width + 'x' + width, '-blur', '0x1.2', ')',
-        '-define', 'compose:args=0,-0.55,0.55,0.5', '-compose', 'Mathematics', '-composite', ...resize, ')',
-        '-define', 'compose:args=0,1,1,-0.5', '-compose', 'Mathematics', '-composite',
-        '(', ...mask, ')', '-compose', 'CopyOpacity', '-composite',
-        '-strip', '-quality', '92', '-define', 'webp:alpha-quality=100', '-define', 'webp:method=4', temp])
-      if (result !== temp) {
-        await convert([temp, '-strip', '-define', 'webp:lossless=true', '-define', 'webp:exact=true',
-          '-define', 'webp:method=4', result])
-      }
-      const { stdout } = await convert([result, '-format', '%m %wx%h', 'info:'])
-      assert.equal(stdout, 'WEBP 1080x1080', row.relativePath)
-      await rename(result, target)
-    } finally {
-      await rm(temp, {force:true})
-      if (result !== temp) await rm(result, {force:true})
-    }
+    const firstPass = join(stage, index + '-first.webp')
+    const width = widths[index]
+    const mask = keepOpacity[index] ? [resolve(cache, row.relativePath), '-alpha', 'extract', ...resize] : [
+      join(input, index + '-alpha.png'), '-channel', 'R', '-separate', '+channel', ...resize,
+      '(', join(restored, index + '-alpha.png'), '-colorspace', 'gray', ...resize, ')',
+      '-define', 'compose:args=62,38', '-compose', 'Blend', '-composite', '-level', '1%,99%',
+    ]
+    // Use the restored high-frequency detail and anchor the broad shading to the original.
+    await convert([join(input, file), '-write', 'mpr:source', '+delete',
+      join(restored, file), '-write', 'mpr:detail', '+delete',
+      'mpr:source', ...resize, '(', 'mpr:detail', ...resize, ')',
+      '-define', 'compose:args=82,18', '-compose', 'Blend', '-composite',
+      '(', '(', 'mpr:source', '-blur', '0x1.2', ')',
+      '(', 'mpr:detail', '-filter', 'Lanczos', '-resize', width + 'x' + width, '-blur', '0x1.2', ')',
+      '-define', 'compose:args=0,-0.55,0.55,0.5', '-compose', 'Mathematics', '-composite', ...resize, ')',
+      '-define', 'compose:args=0,1,1,-0.5', '-compose', 'Mathematics', '-composite',
+      '(', ...mask, ')', '-compose', 'CopyOpacity', '-composite',
+      '-strip', '-quality', '92', '-define', 'webp:alpha-quality=100', '-define', 'webp:method=4', firstPass])
+    intermediate.push({ source: firstPass, target, softAlpha: keepOpacity[index], lossless: losslessRenders.has(row.relativePath) })
   }
+  await refineBatch(intermediate, stage, convert, infer)
 }
 
-const rows = [...images.values()]
+const masters = new Set(['stb/strawberry-elephant.webp', 'stb/tralalero-tralala.webp', 'goup/strawberry-elephant.webp'])
 let complete = 0
-log('🖼️', 'Restoring ' + images.size + ' images with Real-ESRGAN x4plus-anime.')
+for (const masterPath of masters) {
+  if (!images.has(masterPath)) continue
+  const source = await readFile(resolve(cache, masterPath))
+  assert.equal(sha256(source), images.get(masterPath).sha256, 'Source changed: ' + masterPath)
+  const master = fileURLToPath(new URL('./art-masters/' + masterPath, import.meta.url))
+  const { stdout } = await convert([master, '-format', '%m %wx%h', 'info:'])
+  assert.equal(stdout, 'WEBP 1080x1080', masterPath)
+  const target = join(output, masterPath)
+  const temp = target + '.' + randomUUID() + '.webp'
+  await mkdir(dirname(target), { recursive: true })
+  try {
+    await copyFile(master, temp)
+    await rename(temp, target)
+  } finally { await rm(temp, { force: true }) }
+  complete++
+}
+const rows = [...images.values()].filter(row => !masters.has(row.relativePath))
+if (complete) log('🎨', complete + ' authored illustrations copied.')
+if (rows.length) log('🖼️', 'Restoring ' + rows.length + ' images using two Real-ESRGAN passes.')
 const progress = setInterval(() => log('⌛', complete + ' / ' + images.size + ' WebP files saved'), 5000)
 try {
   // Limit intermediate PNG storage while loading the network once for an entire group.

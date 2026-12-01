@@ -31,8 +31,8 @@ def render(name):
         for i,(points,factor) in enumerate(surfaces):
             faces.append((depth+i*.001,[project(p) for p in points],shade(col,factor)))
     xs=[p[0] for _,ps,_ in faces for p in ps];ys=[p[1] for _,ps,_ in faces for p in ps]
-    w,h=640,480
-    scale=min((w-68)/(max(xs)-min(xs)),(h-48)/(max(ys)-min(ys)))
+    w,h=1440,1080
+    scale=min((w-153)/(max(xs)-min(xs)),(h-108)/(max(ys)-min(ys)))
     ox=w/2-(min(xs)+max(xs))*scale/2;oy=h/2-(min(ys)+max(ys))*scale/2
     image=Image.new('RGBA',(w*2,h*2))
     draw=ImageDraw.Draw(image)

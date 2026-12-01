@@ -9,7 +9,7 @@
       "width": 112,
       "height": 112,
       "sha256": "9f23c50a2610376b616f4d4f6ae831052f17fd075b87b958677f3b734fbda36a",
-      "restoredSha256": "2e756e470ae5136abac872109a9c9983a6af6398f585492395a3a939d0967906"
+      "restoredSha256": "f968e6e7f0072a1d5238e5bd80a0d43620284f3e69b4d6dc1385ef7548f2214a"
     },
     {
       "source": "/assets/rots/stb-m/345/aqua.webp",
@@ -17,7 +17,7 @@
       "width": 112,
       "height": 112,
       "sha256": "a0b9fe0ce10352b946a819f061f1202b7aec66bc5c6a3084cdcf56eecb58c0d7",
-      "restoredSha256": "e8df2e081a2dbe4d8f3b865b90dc0cc2f35cd6052fff9eaf5cd474c9042b7eb2"
+      "restoredSha256": "686adeb6d73d99ab44c49de5137c9e62fd83921b1bbd5542780a847590832454"
     },
     {
       "source": "/assets/rots/stb-m/296/gothic.webp",
@@ -25,7 +25,7 @@
       "width": 112,
       "height": 112,
       "sha256": "020d1bdcc11caa166cc81a64778e81e7fd4b01a8552a4ececdc06dfcbcfd28cd",
-      "restoredSha256": "32cdd5df3cc6803cb70ead3a7b19d99d7f175aaca4a2174b7ae06dd32ff8e14d"
+      "restoredSha256": "1db41dd8770fe041f996a8cf916e52028b39def15ede11ed339fc455d8a99491"
     },
     {
       "source": "/assets/advent-icons/gold.webp",
@@ -33,7 +33,7 @@
       "width": 256,
       "height": 256,
       "sha256": "2c1d3d38e51359726b843221532aeb86ff5b2167bd52c12e6ec7a10b0b5a2bc4",
-      "restoredSha256": "ee1f1a29ecfa00c7062a672d6c0b0c79ff446665b50260b92c5867378b962102"
+      "restoredSha256": "495ee15221b59ce3238bfa299c3a11c8b234d3a8fe3bb17506ad8b662cae3ca8"
     },
     {
       "source": "/assets/advent-icons/nitro.webp",
@@ -41,7 +41,7 @@
       "width": 256,
       "height": 256,
       "sha256": "ff3f10dfb0daa24776197fe7798c16fc04273fa9f133f189fcf06dfb0429dec4",
-      "restoredSha256": "685f9fe21bb64b94b91e07262d659cfc6741d71d2d4f4e7eabcfdbd6de0c7874"
+      "restoredSha256": "90377e552f6180f9431ecabbc60a1636507eb8cdd350605f707f2a11b92aa8f9"
     },
     {
       "source": "/assets/advent-icons/mmtoken.webp",
@@ -49,7 +49,7 @@
       "width": 256,
       "height": 256,
       "sha256": "3b1afc9a2498ef612bb66aef3aaa4da884178c52adb765a3433fd75c674a9b9f",
-      "restoredSha256": "94a957db201d73e127aacb4cae5b618c5006f6364462db4d487c51bbc3feddcc"
+      "restoredSha256": "26aa129ae80190e5602e139894843052c91495faccbe5697fbcc3651a3fd418e"
     },
     {
       "source": "/assets/advent-icons/bumps.webp",
@@ -57,7 +57,7 @@
       "width": 256,
       "height": 256,
       "sha256": "d2fab4629293c54d6aba3e33f3c47fed7a60264f637b4b242cac9048e7af63ff",
-      "restoredSha256": "59b404e24dde7088d9de0a13add134c716d3fcb1f1ce18e25ab98c34b4ba04e9"
+      "restoredSha256": "eb0ea779b71605a98306c9de6a4283896bfa662c2bf2f6007dc57fb923882a32"
     },
     {
       "source": "/assets/advent-icons/slot.webp",
@@ -65,7 +65,7 @@
       "width": 256,
       "height": 256,
       "sha256": "4deb6b946da71622f2528897b2f7712fa29b90052183530adf0679250fddd520",
-      "restoredSha256": "d89c5851f8d5577c7830891d672fe0367b26af45bd711b6681e52b4630d0f83b"
+      "restoredSha256": "69874dc4b5db5b86f8492054d5bab585f3e654bb67112701b93a216053958e35"
     },
     {
       "source": "/assets/advent-icons/basepaint.webp",
@@ -73,7 +73,7 @@
       "width": 256,
       "height": 256,
       "sha256": "5a12e910ce98b1ba92d7fce751313890719ba46f4860ed7c2655ba6889d39a76",
-      "restoredSha256": "1e355861144cb62fcd3c55fb9d94844c56478f066d0f6c51544231feb6e8aa77"
+      "restoredSha256": "ff9d6a0e66ad869e2b2b52c3b2f9f7b963a4b4804f66a033d82e3b0c4524f5f4"
     }
   ]
 }
