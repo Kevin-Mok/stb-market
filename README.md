@@ -30,6 +30,7 @@ Open **My Account → Reset local data → Confirm reset**. The welcome screen r
 
 ## Review and verification
 
+- Use the home page marketplace chooser to preview both games.
 - Use **Seasonal snow** in the lower-left corner to turn the snowfall on or off. The preference survives refresh. With reduced motion enabled, the snow stays still.
 - The snowflake PNG is a Twemoji graphic used under CC BY 4.0. See the [artwork credits](public/art/credits.txt) for the source and display changes.
 - [Coverage and discovery queue](docs/coverage.md) links source evidence, routes, replay outcomes and remaining work.

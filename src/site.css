@@ -564,24 +564,6 @@ p {
   display: flex;
   gap: 8px;
 }
-.pick-game button {
-  flex: 1;
-  min-height: 136px;
-  background: linear-gradient(130deg, #19171f, #252530);
-  border-radius: 30px;
-  font-size: 16px;
-}
-.pick-game button[aria-pressed='true'] {
-  border-color: #f54255;
-  background: linear-gradient(130deg, #431922, #24212a);
-}
-.pick-game strong {
-  display: block;
-  color: #ffd640;
-  font-size: 36px;
-  letter-spacing: -0.06em;
-  text-shadow: 3px 3px #af2e81;
-}
 .pick-actions {
   margin-top: 22px;
 }
@@ -1109,12 +1091,6 @@ p {
   .rf-chooser {
     padding: 16px;
   }
-  .pick-game strong {
-    font-size: 21px;
-  }
-  .pick-game button {
-    min-height: 90px;
-  }
   .pick-actions {
     flex-direction: column;
   }
@@ -1241,28 +1217,73 @@ html {
   margin-top: 14px;
 }
 .rf-chooser {
+  --play-action: #a62c49;
   margin: 48px auto 84px;
   background: linear-gradient(120deg, #19131a, #121318);
+}
+.rf-chooser[data-game='go-up'] {
+  --play-action: #245da8;
 }
 .rf-chooser h2 {
   margin-bottom: 24px;
 }
 .pick-game {
-  border-radius: 100px;
-  background: #32191e;
+  gap: clamp(8px, 2vw, 20px);
 }
 .pick-game button {
-  border-radius: 90px;
-  background: transparent;
+  --play-tone: #f5a3b1;
+  --play-night: #281822;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1 1 0;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: clamp(104px, 15vw, 176px);
+  padding: clamp(12px, 3vw, 34px);
+  overflow: hidden;
+  background: linear-gradient(135deg, #15151d 20%, var(--play-night));
+  border: 1px solid #737081;
+  border-radius: 14px;
+  text-align: start;
+}
+.pick-game button[data-game='go-up'] {
+  --play-tone: #a9dcff;
+  --play-night: #162a3f;
 }
 .pick-game button[aria-pressed='true'] {
-  background: #553f43;
-  border-color: #ad7e84;
+  border-color: var(--play-tone);
+  box-shadow: inset 0 -3px var(--play-tone);
+}
+.pick-game button:focus-visible {
+  outline: 3px solid #f7ecff;
+  outline-offset: 3px;
+}
+.pick-game img {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 55%;
+  height: 100%;
+  object-fit: contain;
+  opacity: .55;
+  pointer-events: none;
 }
 .pick-game strong {
-  color: white;
-  text-shadow: none;
-  font-size: 42px;
+  color: var(--play-tone);
+  font-size: clamp(1.15rem, 4vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.pick-game span {
+  max-width: 17ch;
+  color: #faf4fc;
+  font-size: clamp(.8rem, 2vw, 1rem);
+  text-shadow: 0 1px 5px #17131d;
+}
+.rf-chooser .pick-actions button:first-child {
+  background: var(--play-action);
 }
 .rf-learn,
 .home-feature,
@@ -1428,11 +1449,11 @@ html {
   .rf-supporter {
     min-height: 115px;
   }
-  .pick-game strong {
-    font-size: 24px;
-  }
   .rf-chooser {
     margin-bottom: 54px;
+  }
+  .pick-game img {
+    opacity: .3;
   }
   .learn-stage {
     padding: 14px;

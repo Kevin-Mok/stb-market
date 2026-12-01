@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Brand, Wordmark } from './Brand'
 import { formatIncome } from './income'
-import { Art } from './art'
+import { Art, artUrl } from './art'
 import type { Game, PageProps } from './store'
 export function Welcome({
   close,
@@ -229,13 +229,17 @@ export default function Landing({ state, go }: PageProps) {
         <strong>Support RotFinders</strong>
         <button onClick={() => go('/shop')}>Visit RotShop →</button>
       </div>
-      <section className="rf-chooser" id="choose-game">
+      <section className="rf-chooser" id="choose-game" data-game={game}>
         <h2>Choose your marketplace</h2>
-        <div className="pick-game">
-          {(['stb', 'go-up'] as Game[]).map((g, i) => (
-            <button key={g} aria-pressed={game === g} onClick={() => setGame(g)}>
-              <strong>{i ? '↑ GO UP' : '♧ STB'}</strong>
-              <span>{i ? 'GoUp for Brainrots' : 'Steal the Brainrot'}</span>
+        <div className="pick-game" role="group" aria-label="Game marketplaces">
+          {([
+            ['stb', 'STB', 'Steal the Brainrot', 8],
+            ['go-up', 'GO UP', 'GoUp for Brainrots', 5],
+          ] as const).map(([id, badge, title, art]) => (
+            <button key={id} data-game={id} aria-pressed={game === id} onClick={() => setGame(id)}>
+              <img src={artUrl(art)} width="640" height="480" alt="" />
+              <strong>{badge}</strong>
+              <span>{title}</span>
             </button>
           ))}
         </div>
