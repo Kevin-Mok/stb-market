@@ -20,3 +20,5 @@ The opening build had 303 active Steal the Brainrot listings, 18 Go Up listings,
 - Snowfall. The original 784 × 1214 reference crop showed 30 visible shapes and a largest flake 27 pixels wide. The revised frame measured 28 shapes with the same maximum width. Chrome verified motion, toggle persistence and reduced motion at 1440 and 390 pixels.
 
 - Profile artwork. Stable fictional member IDs select original RotFinders catalog mascots. Real Chrome loaded the originals in the directory, listing and account surfaces at 1440 and 390 pixels and retained the initial fallback when artwork was unavailable.
+
+- Member directory. All 5,000 handles are unique. Search and tag filters work across the full roster, and pagination limits the number of portraits rendered. Desktop and mobile checks cover avatar loading, the directory, and weekly and all-time rankings.

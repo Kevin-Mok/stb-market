@@ -76,3 +76,14 @@
 .pub-giveaways {max-width:1180px}.pub-give-card {display:grid;align-items:center;grid-template-columns:2fr 1fr;background:radial-gradient(ellipse at right,#342f59,#191824);padding:22px}
 @media(max-width:760px){.pub-shop-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}.pub-member-grid {grid-template-columns:repeat(2,minmax(0,1fr))}.pub-advent,.pub-feature {grid-template-columns:1fr}}
 @media(max-width:600px){.pub-dialog {position:fixed;inset:72px 6px auto 18px;margin:0;width:calc(100vw - 24px);max-width:none;height:calc(100dvh - 90px);max-height:none;border-radius:18px}.pub-dialog.directory,.pub-dialog.event {inset:0;width:100vw;height:100dvh;max-height:none;border-radius:0}.pub-dialog.ranks {width:calc(100vw - 36px)}.pub-dialog .pub {padding:16px}.pub-member-grid {grid-template-columns:1fr}.pub-tabs button {font-size:12px;padding:7px 9px}.pub-calendar {gap:4px}.pub-calendar button {min-height:60px;padding:4px 1px}.pub-calendar small {font-size:9px}.pub-dialog.event .pub-head {min-height:120px}.pub-give-card {grid-template-columns:1fr}.pub h1 {font-size:25px}}
+.pub-result-bar,.pub-result-bar nav,.pub-result-bar label {display:flex;align-items:center;gap:6px}
+.pub-result-bar {flex-wrap:wrap;justify-content:space-between;gap:6px 12px;margin:12px 0;color:var(--pu-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.pub-result-bar strong {color:inherit}.pub-result-bar button {min-width:34px;min-height:32px;padding:2px;font-size:20px;line-height:1}
+.pub-result-bar button:disabled {opacity:.4;cursor:default}.pub-result-bar input {width:4ch;min-width:42px;padding:4px 2px;text-align:center;appearance:textfield}
+.pub-result-bar input::-webkit-inner-spin-button {appearance:none}
+.pub-member-grid {align-items:start}.pub-member-copy,.pub-rank-row strong,.pub-winner b {min-width:0;overflow-wrap:anywhere}
+.pub-member-grid article>button:hover,.pub-member-grid article>button[aria-expanded=true] {background:#283345}
+.pub-members-list {border-top:1px solid var(--pu-line)}.pub-members-list a {padding:5px 2px;overflow-wrap:anywhere}
+.pub-members-list .pub-result-bar {margin:0 0 6px}.pub-members-list .pub-result-bar nav {flex-wrap:wrap}
+.pub-rank-row>b:first-child {width:4ch;min-width:max-content}.pub-rank-row>b:last-child {white-space:nowrap}
+.pub-empty button {margin:4px}.pub-communities .pub-result-bar {margin-block:14px}

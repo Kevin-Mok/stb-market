@@ -1,6 +1,7 @@
 import { ProfileAvatar } from './ProfileAvatar'
-import {useEffect,useRef,useState,type ReactNode} from 'react'
-import type {PageProps} from './store'
+import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
+import { activeListings, publicRoster, rankMembers, type ProfileEdit } from './memberDirectory'
+import type {Item,PageProps} from './store'
 import {goldPreview,prefix,rainbowMobytron} from './store'
 import {Art} from './art'
 import Landing from './Landing'
@@ -9,17 +10,51 @@ import './public.css'
 
 export const resources=[['Buy / Sell','/market/stb'],['Go Up','/market/go-up'],['Sold Comps','/sold/stb'],['Wishlist','/wishlist'],['RotShop','/shop'],['Promos','/promos'],['Giveaways','/giveaways'],['Communities','/communities'],['FAQ','/faq'],['My Account','/account'],['Academy','/academy'],...informationLinks]
 const titleMap:Record<string,string>={'/members':'Members','/leaderboard':'Leaderboard','/communities':'Discords & Middlemen','/middleman':'Middleman Ticket Builder','/giveaways':'Giveaways','/advent':'25 Days of Giveaways','/faq':'FAQ','/academy':'RotFinders Academy','/promos':'Promos'}
-const members=[
- {id:'seller',tags:['TRX','Middlemen']},{id:'buyer',tags:['YGG']},{id:'Orbit',tags:['Staff','VBJ']},{id:'Nova',tags:['CLUB']},{id:'Frost',tags:['Middlemen','YGG']}
-]
-function roster() {
- return members.flatMap(m=>{
-  try{
-   const profile=JSON.parse(localStorage.getItem(prefix+'profile.'+m.id)||'{}')
-   if(profile?.discoverable===false)return []
-   return [{...m,name:typeof profile?.display==='string'?profile.display:m.id}]
-  }catch{return [{...m,name:m.id}]}
- })
+const profilePrefix = prefix + 'profile.'
+function readRoster() {
+  const edits = new Map<string, ProfileEdit>()
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(profilePrefix)) continue
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || 'null')
+        if (value && typeof value === 'object') edits.set(key.slice(profilePrefix.length), value)
+      } catch { /* Use the fixture for an unreadable local profile. */ }
+    }
+  } catch { /* Storage may be unavailable in a private session. */ }
+  return publicRoster(edits)
+}
+function usePublicRoster() {
+  const [members, setMembers] = useState(readRoster)
+  useEffect(() => {
+    const update = (event: StorageEvent) => {
+      if (!event.key || event.key.startsWith(profilePrefix)) setMembers(readRoster())
+    }
+    window.addEventListener('storage', update)
+    return () => window.removeEventListener('storage', update)
+  }, [])
+  return members
+}
+
+const formatNumber = new Intl.NumberFormat('en-US')
+function PagedRows<T>({ rows, label, size = 18, children }: {
+  rows: T[]; label: string; size?: number; children: (slice: T[], start: number) => ReactNode
+}) {
+  const [requested, setPage] = useState(1)
+  const pages = Math.max(1, Math.ceil(rows.length / size))
+  const page = Math.min(requested, pages), start = (page - 1) * size, end = Math.min(start + size, rows.length)
+  return <><div className="pub-result-bar"><span role="status">{end ? `${start + 1}–${formatNumber.format(end)} of ` : ''}<strong>{formatNumber.format(rows.length)}</strong> {label}</span>
+    {pages > 1 && <nav aria-label={label + ' pages'}>
+      <button aria-label="Previous page" disabled={page === 1} onClick={() => setPage(page - 1)}>‹</button>
+      <label>Page <input key={page} type="number" min={1} max={pages} defaultValue={page} aria-label="Page number"
+        onBlur={e => {
+          const input = e.currentTarget
+          if (input.value && input.validity.valid) setPage(input.valueAsNumber)
+          else input.value = String(page)
+        }} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}/></label><span>/ {pages}</span>
+      <button aria-label="Next page" disabled={page === pages} onClick={() => setPage(page + 1)}>›</button>
+    </nav>}
+  </div>{children(rows.slice(start, end), start)}</>
 }
 function Tabs({choices,value,choose,label}:{choices:string[],value:string,choose:(s:string)=>void,label:string}){
  return <div className="pub-tabs" aria-label={label}>{choices.map(v=><button key={v} aria-pressed={v===value} onClick={()=>choose(v)}>{v}</button>)}</div>
@@ -34,28 +69,54 @@ function Panel({props,title,lead,children,variant}:{props:PageProps,title:string
  {variant!=='event'&&<button onClick={copy} aria-label="Copy local link">↗</button>}<button aria-label="Close" onClick={close}>×</button></div></header>
  {link&&<p role="status">{link}</p>}{children}</main></dialog></>
 }
-function Members({props}:{props:PageProps}){
- const [q,query]=useState(''),[filters,setFilters]=useState<string[]>([]),[selected,select]=useState('')
- const records=roster().map(m=>({...m,items:props.state.items.filter(i=>i.status==='listed'&&i.owner===m.id)}))
- const rows=records.filter(m=>m.name.toLowerCase().includes(q.trim().toLowerCase())&&filters.every(f=>f==='Has listings'?m.items.length:f==='STB'||f==='Go Up'?m.items.some(i=>i.game===(f==='STB'?'stb':'go-up')):m.tags.includes(f)))
- return <Panel props={props} title="Members" variant="directory" lead="Find a player and browse their listings."><div className="pub-search"><input aria-label="Search members" type="search" value={q} placeholder="Search members by name" onChange={e=>query(e.target.value)}/></div>
- <div className="pub-chips">{['Staff','Middlemen','TRX','YGG','VBJ','CLUB','Has listings','STB','Go Up'].map(f=><button key={f} aria-pressed={filters.includes(f)} onClick={()=>setFilters(prev=>prev.includes(f)?prev.filter(v=>v!==f):[...prev,f])}>{f}</button>)}</div>
- <div className="pub-member-grid">{rows.map(m=><article key={m.id}><button onClick={()=>select(selected===m.id?'':m.id)} aria-expanded={selected===m.id}><ProfileAvatar name={m.id} /><span><strong>{m.name}</strong><small>{m.tags.join(' · ')}</small></span><b>{m.items.length}</b></button>
- {selected===m.id&&<div className="pub-members-list">{m.items.length?m.items.map(i=><a key={i.id} href={'/listing/'+i.id}>{i.name} ↗</a>):<small>No active listings.</small>}</div>}</article>)}</div>
- {!rows.length&&<div className="pub-empty">No matching members.</div>}
- {props.state.role==='guest'&&<a href="/account?next=/members">Choose a demo account to message members</a>}</Panel>
+function MemberListings({items}:{items:Item[]}) {
+  return <div className="pub-members-list">{items.length ? <PagedRows rows={items} size={6} label="listings">
+    {list => list.map(i => <a key={i.id} href={'/listing/'+i.id}>{i.name} ↗</a>)}
+  </PagedRows> : <small>No active listings.</small>}</div>
 }
-function Leaderboard({props}:{props:PageProps}){
- const defaults=new URLSearchParams(props.path.split('?')[1])
- const [tab,setTab]=useState(defaults.get('tab')==='founders'?'Founders':defaults.get('tab')==='boosters'?'Boosters':'Traders'),[span,setSpan]=useState('This week'),[by,setBy]=useState('Money traded')
- const rank=roster().map((m,index)=>{
-  const sales=props.state.sales.filter(s=>s.owner===m.id&&(span==='All time'||Date.parse(s.date)>Date.now()-7*864e5))
-  const total=tab==='Traders'?(by==='Money traded'?sales.reduce((n,s)=>n+s.price,0):sales.length):tab==='Invites'?[7,4,2,1,0][index]:tab==='🔥 Flames & Skulls'?[12,8,5,3,1][index]:index+1
-  return {...m,total}
- }).sort((a,b)=>tab==='Founders'?a.total-b.total:b.total-a.total)
- return <Panel props={props} title="Leaderboard" variant="ranks"><Tabs label="Leaderboard category" choices={['Traders','Invites','🔥 Flames & Skulls','Founders','Boosters']} value={tab} choose={setTab}/>
- {tab==='Traders'&&<div className="pub-rank-filters"><Tabs label="Period" choices={['This week','All time']} value={span} choose={setSpan}/><Tabs label="Ranking" choices={['Money traded','Number of trades']} value={by} choose={setBy}/></div>}
- <div className="pub-ranked"><div className="pub-ranking-label"><span>RANK / MEMBER</span><span>{tab==='Traders'?by:tab}</span></div>{rank.map((m,i)=><div className="pub-rank-row" key={m.id}><b>#{i+1}</b><ProfileAvatar name={m.id} /><strong>{m.name}</strong><b>{tab==='Traders'&&by==='Money traded'?'$':''}{m.total}</b></div>)}</div></Panel>
+function Members({props}:{props:PageProps}) {
+  const [q, query] = useState(''), [filters, setFilters] = useState<string[]>([]), [selected, select] = useState('')
+  const roster = usePublicRoster()
+  const listings = useMemo(() => activeListings(props.state.items), [props.state.items])
+  const search = q.trim().toLowerCase()
+  const rows = useMemo(() => roster.filter(m => {
+    if (!m.name.toLowerCase().includes(search)) return false
+    const items = listings.get(m.id)
+    return filters.every(f => {
+      if (f === 'Has listings') return Boolean(items?.length)
+      if (f === 'STB' || f === 'Go Up') return items?.some(i => i.game === (f === 'STB' ? 'stb' : 'go-up'))
+      return m.tags.includes(f)
+    })
+  }), [roster, listings, search, filters])
+  return <Panel props={props} title="Members" variant="directory" lead="Browse the fictional trading community. Select a member to see their listings.">
+    <div className="pub-search"><input aria-label="Search members" type="search" value={q} placeholder="Search members by name" onChange={e => query(e.target.value)}/></div>
+    <div className="pub-chips">{['Staff','Middlemen','TRX','YGG','VBJ','CLUB','Has listings','STB','Go Up'].map(f => <button key={f} aria-pressed={filters.includes(f)} onClick={() => setFilters(prev => prev.includes(f) ? prev.filter(v => v !== f) : [...prev,f])}>{f}</button>)}</div>
+    <PagedRows key={JSON.stringify([search, filters])} rows={rows} label="members">{visible => <div className="pub-member-grid">{visible.map(m => {
+      const items = listings.get(m.id) ?? []
+      return <article key={m.id}><button onClick={() => select(selected === m.id ? '' : m.id)} aria-expanded={selected === m.id}>
+        <ProfileAvatar name={m.id}/><span className="pub-member-copy"><strong>{m.name}</strong><small>{items.length} {items.length === 1 ? 'listing' : 'listings'}{m.tags.length > 0 && ' · ' + m.tags.join(' · ')}</small></span>
+      </button>{selected === m.id && <MemberListings items={items}/>}</article>
+    })}</div>}</PagedRows>
+    {!rows.length && <div className="pub-empty">No matching members. <button onClick={() => { query(''); setFilters([]) }}>Clear filters</button></div>}
+    {props.state.role === 'guest' && <a href="/account?next=/members">Choose a demo account to message members</a>}
+  </Panel>
+}
+const money = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:0, maximumFractionDigits:2})
+function Leaderboard({props}:{props:PageProps}) {
+  const defaults = new URLSearchParams(props.path.split('?')[1])
+  const [tab,setTab] = useState(defaults.get('tab') === 'founders' ? 'Founders' : defaults.get('tab') === 'boosters' ? 'Boosters' : 'Traders')
+  const [span,setSpan] = useState('This week'), [by,setBy] = useState('Money traded')
+  const roster = usePublicRoster()
+  const rank = useMemo(() => rankMembers(roster, props.state.sales, tab, span, by), [roster, props.state.sales, tab, span, by])
+  const metric = tab === 'Traders' ? by : tab === 'Founders' ? 'Founder seat' : tab === 'Boosters' ? 'Boosts' : tab
+  return <Panel props={props} title="Leaderboard" variant="ranks" lead={tab === 'Traders' ? 'Fictional traders ranked by completed sales in this demo.' : 'Sample standings from the fictional trading community.'}>
+    <Tabs label="Leaderboard category" choices={['Traders','Invites','🔥 Flames & Skulls','Founders','Boosters']} value={tab} choose={setTab}/>
+    {tab === 'Traders' && <div className="pub-rank-filters"><Tabs label="Period" choices={['This week','All time']} value={span} choose={setSpan}/><Tabs label="Ranking" choices={['Money traded','Number of trades']} value={by} choose={setBy}/></div>}
+    <PagedRows key={tab+span+by} rows={rank} label="ranked members">{(visible, start) => <div className="pub-ranked">
+      <div className="pub-ranking-label"><span>Rank / Member</span><span>{metric}</span></div>{visible.map((m,i) => <div className="pub-rank-row" key={m.id}><b>#{formatNumber.format(start+i+1)}</b><ProfileAvatar name={m.id}/><strong>{m.name}</strong><b>{tab === 'Traders' && by === 'Money traded' ? money.format(m.total) : formatNumber.format(m.total)}</b></div>)}
+      {!rank.length && <p className="pub-empty">No qualifying activity for this ranking.</p>}
+    </div>}</PagedRows>
+  </Panel>
 }
 const shopTabs=[['Memberships','Silver & Gold seller plans','memberships'],['Support RotFinders','RotBooster & RotFounder','supporters'],['Listing Upgrades','Bumps, extensions & extra slots','upgrades'],['Featured Spots','Pin a listing to the top','featured']]
 type Offer={title:string,price:string,period:string,points:string[],action:string,gift?:boolean}
@@ -107,10 +168,16 @@ function Middleman({props}:{props:PageProps}){
  {step>0&&<button type="button" onClick={()=>{save(false);setStep(step-1)}}>Back</button>}<button disabled={saved}>{step<3?'Continue':'Finish local preview'}</button>
  {saved&&<p role="status">Local ticket preview complete.</p>}</form>}</main>
 }
+function MiddlemenList() {
+  const members = usePublicRoster().filter(m => m.tags.includes('Middlemen'))
+  return <section className="pub-box"><h2>Demo middlemen</h2><p>Fictional members listed for the local ticket preview.</p>
+    <PagedRows rows={members} label="middlemen">{visible => visible.map(m => <div key={m.id} className="pub-winner"><b>{m.name}</b><small>{m.tags.join(' · ')}</small></div>)}</PagedRows>
+    <a href="/middleman">Request a middleman →</a></section>
+}
 function Community({props}:{props:PageProps}){
  const [tab,choose]=useState('Discords')
  return <main className="pub pub-communities"><a href="/">← Back to RotFinders</a><h1>Discords &amp; Middlemen</h1><Tabs label="Community section" choices={['Discords','Middlemen']} value={tab} choose={choose}/>
- {tab==='Discords'?<div className="pub-offer-grid">{['TRX','YGG'].map(t=><article key={t} className="pub-box"><div className={'pub-banner '+t}>{t}</div><h2>{t}</h2><p>Trading and middleman services.</p><a href="/middleman">Prepare a ticket →</a></article>)}</div>:<section className="pub-box"><h2>Verified middlemen</h2>{roster().filter(m=>m.tags.includes('Middlemen')).map(m=><div key={m.id} className="pub-winner"><b>{m.name}</b><small>{m.tags.join(' · ')}</small></div>)}<a href="/middleman">Request a middleman →</a></section>}
+ {tab==='Discords'?<div className="pub-offer-grid">{['TRX','YGG'].map(t=><article key={t} className="pub-box"><div className={'pub-banner '+t}>{t}</div><h2>{t}</h2><p>Trading and middleman services.</p><a href="/middleman">Prepare a ticket →</a></article>)}</div>:<MiddlemenList/>}
  <details className="pub-box"><summary>How to trade safely with a middleman</summary><p>Use a verified middleman. Review both sides of the trade before preparing your ticket.</p><a href="/middleman">Middleman Ticket Builder</a></details><a href="/members">Browse all members →</a></main>
 }
 const faqGroups=[
